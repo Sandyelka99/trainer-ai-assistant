@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Dumbbell, ShieldAlert, LogIn } from 'lucide-react';
+import { API_BASE_URL } from '../services/api';
 
 interface LoginViewProps {
   onLogin: (trainerName: string, gymName: string) => void;
@@ -12,24 +13,40 @@ export default function LoginView({ onLogin }: LoginViewProps) {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError('');
 
-    // Simulate login verification
-    setTimeout(() => {
-      setIsLoading(false);
-      const cleanUsername = username.trim().toLowerCase();
-      if (!cleanUsername || !password.trim()) {
-        setError('Username dan password wajib diisi');
-      } else if (cleanUsername === 'trainer' && password === 'password123') {
-        // Successful mock login
-        onLogin('Coach Adrian Wijaya', 'Gold Standard Gym & Athletics');
-      } else {
-        setError('Username atau password tidak sesuai. Coba username: trainer, password: password123');
+    try {
+      const resp = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+
+      if (!resp.ok) {
+        const txt = await resp.text();
+        let body: any = txt;
+        try { body = JSON.parse(txt); } catch {}
+        setError(body?.error || 'Login gagal. Periksa username dan password.');
+        setIsLoading(false);
+        return;
       }
-    }, 700);
+
+      const data = await resp.json();
+      const token = data.token;
+      const user = data.user;
+      if (token) {
+        try { localStorage.setItem('auth_token', token); } catch {}
+      }
+
+      setIsLoading(false);
+      onLogin(user.displayName || user.username, 'Gold Standard Gym & Athletics');
+    } catch (err: any) {
+      setIsLoading(false);
+      setError(err?.message || 'Login gagal.');
+    }
   };
 
   return (

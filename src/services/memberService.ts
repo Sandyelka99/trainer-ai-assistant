@@ -1,20 +1,39 @@
 import { Member } from '../types';
-import { initialMembers } from '../data/mockData';
+import { fetchFromApi } from './api';
 
-export async function fetchMembers(): Promise<Member[]> {
-  return Promise.resolve(initialMembers);
+export async function fetchMembers(filters: { search?: string; status?: string } = {}): Promise<Member[]> {
+  const params = new URLSearchParams();
+  if (filters.search) params.set('search', filters.search);
+  if (filters.status) params.set('status', filters.status);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const res = await fetchFromApi<{ members: Member[] }>(`/members${query}`, { method: 'GET' });
+  return res.members || [];
 }
 
 export async function fetchMemberById(id: string): Promise<Member | undefined> {
-  return Promise.resolve(initialMembers.find((member) => member.id === id));
+  const res = await fetchFromApi<{ member?: Member }>(`/members/${id}`, { method: 'GET' });
+  return res.member;
 }
 
-export async function saveMember(memberData: Member): Promise<Member> {
-  console.warn('[MemberService] saveMember mock', memberData);
-  return Promise.resolve({ ...memberData });
+export async function createMember(memberData: Partial<Member>): Promise<Member> {
+  const res = await fetchFromApi<{ member: Member }>(`/members`, {
+    method: 'POST',
+    body: JSON.stringify(memberData),
+  });
+  return res.member;
 }
 
-export async function deleteMember(id: string): Promise<void> {
-  console.warn('[MemberService] deleteMember mock', id);
-  return Promise.resolve();
+export async function updateMember(id: string, patch: Partial<Member>): Promise<Member> {
+  const res = await fetchFromApi<{ member: Member }>(`/members/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(patch),
+  });
+  return res.member;
+}
+
+export async function deleteMember(id: string): Promise<Member> {
+  const res = await fetchFromApi<{ member: Member }>(`/members/${id}`, {
+    method: 'DELETE',
+  });
+  return res.member;
 }

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Member, Session, AssessmentAwal, AIProfilingResult, ProgressRecord, AIProgressAnalysis } from './types';
-import { initialMembers, initialSessions } from './data/mockData';
+import { initialSessions } from './data/mockData';
 import { generateMockAIProfiling } from './utils/aiGenerator';
+import * as memberService from './services/memberService';
 
 // Component views
 import LayoutShell from './layouts/LayoutShell';
@@ -31,8 +32,8 @@ export default function App() {
     bio: 'Certified Strength & Conditioning Specialist (CSCS) & Sports Biomechanics Specialist.'
   });
 
-  // Database State (Mock Database loaded in memory)
-  const [members, setMembers] = useState<Member[]>(initialMembers);
+  // Database State (remote)
+  const [members, setMembers] = useState<Member[]>([]);
   const [sessions, setSessions] = useState<Session[]>(initialSessions);
 
   // Routing State
@@ -74,6 +75,8 @@ export default function App() {
     setActiveView('dashboard');
     setNavParams(null);
     setNavStack([{ view: 'dashboard', params: null }]);
+    // load members after login
+    loadMembers();
   };
 
   const handleLogout = () => {
@@ -81,30 +84,74 @@ export default function App() {
     setActiveView('login');
     setNavParams(null);
     setNavStack([{ view: 'dashboard', params: null }]);
+    try { localStorage.removeItem('auth_token'); } catch {}
   };
 
   // Member CRUD actions
-  const handleSaveMember = (memberData: Omit<Member, 'id'> & { id?: string }) => {
-    if (memberData.id) {
-      // Edit existing member
-      setMembers((prev) =>
-        prev.map((m) =>
-          m.id === memberData.id
-            ? { ...m, ...memberData }
-            : m
-        )
-      );
-      navigateTo('member-detail', { memberId: memberData.id });
-    } else {
-      // Add new member
-      const newId = `m-${Date.now()}`;
-      const newMember: Member = {
-        ...memberData,
-        id: newId,
-        statusMember: 'Aktif'
-      };
-      setMembers((prev) => [...prev, newMember]);
-      navigateTo('member-detail', { memberId: newId });
+  const loadMembers = async () => {
+    try {
+      const list = await memberService.fetchMembers();
+      // memberService returns backend shape normalized earlier in MemberListView; ensure mapping to UI shape here
+      setMembers(list.map((m: any) => ({
+        id: m.id,
+        nama: m.name || m.nama || '',
+        whatsapp: m.phone || m.whatsapp || '',
+        usia: m.age || m.usia || 0,
+        gender: m.gender || 'Laki-laki',
+        tinggiBadan: m.heightCm || m.tinggiBadan || 0,
+        beratBadan: m.startingWeightKg || m.beratBadan || 0,
+        goalUtama: m.mainGoal || m.goalUtama || '',
+        targetSpesifik: m.specificTarget || m.targetSpesifik || '',
+        levelLatihan: m.trainingLevel || m.levelLatihan || 'Pemula',
+        statusMember: m.status === 'active' ? 'Aktif' : (m.status === 'trial' ? 'Trial' : (m.status === 'inactive' ? 'Nonaktif' : m.status || 'Aktif')),
+        tanggalMulai: m.startDate || m.tanggalMulai || '',
+        assessment: m.assessment,
+        aiProfiling: m.aiProfiling,
+        progressRecords: m.progressRecords,
+        aiProgressAnalysis: m.aiProgressAnalysis,
+      })));
+    } catch (err) {
+      console.error('Load members failed', err);
+    }
+  };
+
+  const handleSaveMember = async (memberData: Omit<Member, 'id'> & { id?: string }) => {
+    try {
+      if (memberData.id) {
+        const updated = await memberService.updateMember(memberData.id, {
+          name: memberData.nama,
+          phone: memberData.whatsapp,
+          age: memberData.usia,
+          gender: memberData.gender,
+          heightCm: memberData.tinggiBadan,
+          startingWeightKg: memberData.beratBadan,
+          mainGoal: memberData.goalUtama,
+          specificTarget: memberData.targetSpesifik,
+          trainingLevel: memberData.levelLatihan,
+          status: memberData.statusMember === 'Aktif' ? 'active' : (memberData.statusMember === 'Trial' ? 'trial' : 'inactive'),
+          startDate: memberData.tanggalMulai,
+        });
+        await loadMembers();
+        navigateTo('member-detail', { memberId: updated.id });
+      } else {
+        const created = await memberService.createMember({
+          name: memberData.nama,
+          phone: memberData.whatsapp,
+          age: memberData.usia,
+          gender: memberData.gender,
+          heightCm: memberData.tinggiBadan,
+          startingWeightKg: memberData.beratBadan,
+          mainGoal: memberData.goalUtama,
+          specificTarget: memberData.targetSpesifik,
+          trainingLevel: memberData.levelLatihan,
+          status: memberData.statusMember === 'Aktif' ? 'active' : (memberData.statusMember === 'Trial' ? 'trial' : 'inactive'),
+          startDate: memberData.tanggalMulai,
+        });
+        await loadMembers();
+        navigateTo('member-detail', { memberId: created.id });
+      }
+    } catch (err) {
+      console.error('Save member failed', err);
     }
   };
 

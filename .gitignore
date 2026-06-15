@@ -10,3 +10,15 @@ coverage/
 # Backend local files
 server/.env
 server/node_modules/
+
+# Local env
+.env
+server/.env
+
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Build output
+dist/
+server/dist/

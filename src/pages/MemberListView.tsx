@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { 
   Plus, 
@@ -12,6 +12,7 @@ import {
   Target
 } from 'lucide-react';
 import { Member } from '../types';
+import * as memberService from '../services/memberService';
 
 interface MemberListViewProps {
   members: Member[];
@@ -25,6 +26,51 @@ export default function MemberListView({ members, onNavigate }: MemberListViewPr
   const [levelFilter, setLevelFilter] = useState<string>('semua');
   const [genderFilter, setGenderFilter] = useState<string>('semua');
   const [showFilters, setShowFilters] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [remoteMembers, setRemoteMembers] = useState<Member[]>([]);
+
+  // Normalize backend member to UI shape (legacy keys)
+  const normalize = (m: any): Member => {
+    return {
+      id: m.id,
+      nama: m.name || m.nama || '',
+      whatsapp: m.phone || m.whatsapp || '',
+      usia: m.age || m.usia || 0,
+      gender: m.gender || m.gender || 'Laki-laki',
+      tinggiBadan: m.heightCm || m.tinggiBadan || 0,
+      beratBadan: m.startingWeightKg || m.beratBadan || 0,
+      goalUtama: m.mainGoal || m.goalUtama || '',
+      targetSpesifik: m.specificTarget || m.targetSpesifik || '',
+      levelLatihan: m.trainingLevel || m.levelLatihan || 'Pemula',
+      statusMember: m.status === 'active' || m.status === 'Aktif' ? 'Aktif' : (m.status === 'trial' ? 'Trial' : (m.status === 'inactive' || m.status === 'Nonaktif' ? 'Nonaktif' : m.status || 'Aktif')),
+      tanggalMulai: m.startDate || m.tanggalMulai || '',
+      assessment: m.assessment,
+      aiProfiling: m.aiProfiling,
+      progressRecords: m.progressRecords,
+      aiProgressAnalysis: m.aiProgressAnalysis,
+    } as Member;
+  };
+
+  const loadMembers = async () => {
+    setLoading(true); setError(null);
+    try {
+      const filters: any = {};
+      if (searchTerm) filters.search = searchTerm;
+      if (statusFilter && statusFilter !== 'semua') filters.status = statusFilter;
+      const list = await memberService.fetchMembers(filters);
+      setRemoteMembers(list.map(normalize));
+    } catch (err: any) {
+      setError(err?.message || 'Gagal memuat data member.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadMembers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Clear all filters
   const resetFilters = () => {
@@ -34,19 +80,27 @@ export default function MemberListView({ members, onNavigate }: MemberListViewPr
     setGenderFilter('semua');
   };
 
-  // Filtered members list
+  // Filtered members list based on remoteMembers
   const filteredMembers = useMemo(() => {
-    return members.filter((member) => {
+    return remoteMembers.filter((member) => {
       const matchesSearch = member.nama.toLowerCase().includes(searchTerm.toLowerCase()) || 
                             member.whatsapp.includes(searchTerm);
-      
-      const matchesStatus = statusFilter === 'semua' || member.statusMember === statusFilter;
+
+      const normalizedStatus = ((): string => {
+        const s = String(member.statusMember || '').toLowerCase();
+        if (s === 'aktif' || s === 'active') return 'active';
+        if (s === 'nonaktif' || s === 'inactive') return 'inactive';
+        if (s === 'trial' || s === 'trial') return 'trial';
+        return s;
+      })();
+
+      const matchesStatus = statusFilter === 'semua' || normalizedStatus === statusFilter;
       const matchesLevel = levelFilter === 'semua' || member.levelLatihan === levelFilter;
       const matchesGender = genderFilter === 'semua' || member.gender === genderFilter;
 
       return matchesSearch && matchesStatus && matchesLevel && matchesGender;
     });
-  }, [members, searchTerm, statusFilter, levelFilter, genderFilter]);
+  }, [remoteMembers, searchTerm, statusFilter, levelFilter, genderFilter]);
 
   return (
     <motion.div 
@@ -176,7 +230,19 @@ export default function MemberListView({ members, onNavigate }: MemberListViewPr
       </div>
 
       {/* Grid of Members Cards */}
-      {members.length === 0 ? (
+      {loading ? (
+        <div className="text-center py-12">
+          <div className="inline-flex items-center space-x-3">
+            <div className="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+            <span className="text-sm text-neutral-500">Memuat member...</span>
+          </div>
+        </div>
+      ) : error ? (
+        <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-600">
+          <div className="font-bold">Gagal memuat member</div>
+          <div className="text-sm mt-2">{error}</div>
+        </div>
+      ) : remoteMembers.length === 0 ? (
         <div className="bg-white border border-dashed border-neutral-200 rounded-3xl p-10 md:p-16 text-center max-w-xl mx-auto my-6 shadow-xs flex flex-col items-center">
           <div className="w-16 h-16 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600 mx-auto mb-5">
             <UserRound className="w-8 h-8 stroke-[2]" />
