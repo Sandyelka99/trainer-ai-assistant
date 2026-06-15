@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "MemberAssessment" ALTER COLUMN "previousPersonalTrainer" SET DATA TYPE TEXT,
+ALTER COLUMN "backPain" SET DATA TYPE TEXT,
+ALTER COLUMN "kneePain" SET DATA TYPE TEXT,
+ALTER COLUMN "jointPain" SET DATA TYPE TEXT;

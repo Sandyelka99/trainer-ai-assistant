@@ -37,4 +37,33 @@ model Member {
   notes            String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+  assessment       MemberAssessment?
+}
+
+model MemberAssessment {
+  id                     String   @id @default(cuid())
+  memberId               String   @unique
+  member                 Member   @relation(fields: [memberId], references: [id])
+  currentWeightKg        Float?
+  waistCm                Float?
+  hipCm                  Float?
+  armCm                  Float?
+  thighCm                Float?
+  chestCm                Float?
+  dailyActivity          String?
+  gymExperience          String?
+  previousPersonalTrainer String?
+  trainingFrequencyPerWeek Int?
+  injuryHistory          String?
+  backPain               String?
+  kneePain               String?
+  jointPain              String?
+  medicalNotes           String?
+  movementLimitations    String?
+  likedExercises         String?
+  dislikedExercises      String?
+  availableEquipment     String?
+  trainerNotes           String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 }
