@@ -1,0 +1,138 @@
+import React, { useState } from 'react';
+import { motion } from 'motion/react';
+import { Dumbbell, ShieldAlert, LogIn } from 'lucide-react';
+
+interface LoginViewProps {
+  onLogin: (trainerName: string, gymName: string) => void;
+}
+
+export default function LoginView({ onLogin }: LoginViewProps) {
+  const [username, setUsername] = useState('trainer');
+  const [password, setPassword] = useState('password123');
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+
+    // Simulate login verification
+    setTimeout(() => {
+      setIsLoading(false);
+      const cleanUsername = username.trim().toLowerCase();
+      if (!cleanUsername || !password.trim()) {
+        setError('Username dan password wajib diisi');
+      } else if (cleanUsername === 'trainer' && password === 'password123') {
+        // Successful mock login
+        onLogin('Coach Adrian Wijaya', 'Gold Standard Gym & Athletics');
+      } else {
+        setError('Username atau password tidak sesuai. Coba username: trainer, password: password123');
+      }
+    }, 700);
+  };
+
+  return (
+    <div className="min-h-screen bg-neutral-950 flex flex-col items-center justify-center p-4 text-white font-sans relative overflow-hidden">
+      
+      {/* Decorative premium ambient lights */}
+      <div className="absolute top-0 left-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none transform -translate-x-12 -translate-y-12" />
+      <div className="absolute bottom-0 right-0 w-80 h-80 bg-sky-500/15 rounded-full blur-3xl pointer-events-none transform translate-x-12 translate-y-12" />
+
+      {/* Main card panel */}
+      <motion.div 
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-3xl p-6 md:p-8 shadow-2xl relative z-10 space-y-6"
+      >
+        
+        {/* Brand Logo & Name */}
+        <div className="flex flex-col items-center text-center space-y-2">
+          <div className="bg-emerald-500 text-neutral-950 p-3 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <Dumbbell className="w-8 h-8 stroke-[2.5]" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-black tracking-tight text-white uppercase">Trainer AI</h1>
+            <span className="text-[10px] text-neutral-400 font-mono tracking-widest font-bold">PERSONAL ASSISTANT PRO</span>
+          </div>
+          <p className="text-xs text-neutral-400 pt-1 leading-relaxed max-w-xs">
+            Aplikasi pencatatan latihan fungsional, biomechanical assessment, dan diagnosis program latihan fungsional.
+          </p>
+        </div>
+
+        {/* Error notification */}
+        {error && (
+          <div className="p-3 bg-red-500/10 border border-red-500/35 text-red-400 text-xs font-semibold rounded-xl flex items-center space-x-2">
+            <ShieldAlert className="w-4 h-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* Forms elements */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1.5 font-mono">Username</label>
+            <input
+              id="login-username"
+              type="text"
+              required
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="w-full bg-neutral-800/85 border border-neutral-700 text-white p-3 rounded-xl text-xs focus:outline-hidden focus:ring-2 focus:ring-emerald-400 font-semibold"
+              placeholder="Masukkan username"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1.5 font-mono">Kata Sandi (Password)</label>
+            <input
+              id="login-password"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full bg-neutral-800/85 border border-neutral-700 text-white p-3 rounded-xl text-xs focus:outline-hidden focus:ring-2 focus:ring-emerald-400 font-mono"
+              placeholder="••••••••"
+            />
+          </div>
+
+          <div className="text-center pt-1 pb-1">
+            <span className="text-[11px] text-neutral-400 leading-normal block">
+              Masuk menggunakan username yang diberikan admin
+            </span>
+          </div>
+
+          <button
+            id="login-submit-btn"
+            type="submit"
+            disabled={isLoading}
+            className="w-full bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-black py-3 rounded-xl text-xs transition-all flex items-center justify-center space-x-2 shadow-lg hover:shadow-emerald-500/15 cursor-pointer disabled:opacity-50"
+          >
+            {isLoading ? (
+              <span className="w-4 h-4 border-2 border-neutral-950 border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <>
+                <LogIn className="w-4 h-4 stroke-[2.5]" />
+                <span>Masuk</span>
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* Demo credentials tip */}
+        <div className="bg-neutral-950 p-3 rounded-xl border border-neutral-800 text-center text-[10px]">
+          <span className="text-neutral-500 font-mono">Demo Akun Default:</span>
+          <span className="block text-emerald-400 font-bold font-mono mt-0.5">username: trainer • password: password123</span>
+        </div>
+
+      </motion.div>
+
+      {/* Footer Branding credits */}
+      <span className="text-[10px] text-neutral-600 mt-6 font-mono text-center select-none leading-relaxed">
+        Sistem Hibrida Trainer AI Pro v2.5 • Keamanan data dilindungi harian
+      </span>
+      
+    </div>
+  );
+}

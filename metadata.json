@@ -1,0 +1,6 @@
+{
+  "name": "Trainer AI Assistant",
+  "description": "Personal trainer assistant mobile-first web app for tracking members, physical assessments, session workout logs, and mock-AI profiling reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

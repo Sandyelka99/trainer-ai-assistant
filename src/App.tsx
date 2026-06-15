@@ -1,0 +1,399 @@
+import React, { useState } from 'react';
+import { Member, Session, AssessmentAwal, AIProfilingResult, ProgressRecord, AIProgressAnalysis } from './types';
+import { initialMembers, initialSessions } from './data/mockData';
+import { generateMockAIProfiling } from './utils/aiGenerator';
+
+// Component views
+import LayoutShell from './layouts/LayoutShell';
+import LoginView from './pages/LoginView';
+import DashboardView from './pages/DashboardView';
+import MemberListView from './pages/MemberListView';
+import MemberFormView from './pages/MemberFormView';
+import AssessmentFormView from './pages/AssessmentFormView';
+import MemberDetailView from './pages/MemberDetailView';
+import SessionListView from './pages/SessionListView';
+import SessionDetailView from './pages/SessionDetailView';
+import ReportPreviewView from './pages/ReportPreviewView';
+import ReportListView from './pages/ReportListView';
+import SettingsView from './pages/SettingsView';
+
+interface NavState {
+  view: string;
+  params: any;
+}
+
+export default function App() {
+  // Login State
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [trainer, setTrainer] = useState({
+    name: 'Coach Adrian Wijaya',
+    gymName: 'Gold Standard Gym & Athletics',
+    bio: 'Certified Strength & Conditioning Specialist (CSCS) & Sports Biomechanics Specialist.'
+  });
+
+  // Database State (Mock Database loaded in memory)
+  const [members, setMembers] = useState<Member[]>(initialMembers);
+  const [sessions, setSessions] = useState<Session[]>(initialSessions);
+
+  // Routing State
+  const [activeView, setActiveView] = useState<string>('dashboard');
+  const [navParams, setNavParams] = useState<any>(null);
+  const [navStack, setNavStack] = useState<NavState[]>([{ view: 'dashboard', params: null }]);
+
+  // Route Navigator Helper
+  const navigateTo = (view: string, params: any = null) => {
+    setActiveView(view);
+    setNavParams(params);
+    setNavStack((prev) => [...prev, { view, params }]);
+  };
+
+  // Back Button Navigation Helper
+  const goBack = () => {
+    if (navStack.length > 1) {
+      const updatedStack = [...navStack];
+      updatedStack.pop(); // remove current view
+      const previous = updatedStack[updatedStack.length - 1];
+      setActiveView(previous.view);
+      setNavParams(previous.params);
+      setNavStack(updatedStack);
+    } else {
+      setActiveView('dashboard');
+      setNavParams(null);
+      setNavStack([{ view: 'dashboard', params: null }]);
+    }
+  };
+
+  // Authentication callbacks
+  const handleLogin = (trainerName: string, gymName: string) => {
+    setTrainer((prev) => ({
+      ...prev,
+      name: trainerName,
+      gymName: gymName
+    }));
+    setIsLoggedIn(true);
+    setActiveView('dashboard');
+    setNavParams(null);
+    setNavStack([{ view: 'dashboard', params: null }]);
+  };
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    setActiveView('login');
+    setNavParams(null);
+    setNavStack([{ view: 'dashboard', params: null }]);
+  };
+
+  // Member CRUD actions
+  const handleSaveMember = (memberData: Omit<Member, 'id'> & { id?: string }) => {
+    if (memberData.id) {
+      // Edit existing member
+      setMembers((prev) =>
+        prev.map((m) =>
+          m.id === memberData.id
+            ? { ...m, ...memberData }
+            : m
+        )
+      );
+      navigateTo('member-detail', { memberId: memberData.id });
+    } else {
+      // Add new member
+      const newId = `m-${Date.now()}`;
+      const newMember: Member = {
+        ...memberData,
+        id: newId,
+        statusMember: 'Aktif'
+      };
+      setMembers((prev) => [...prev, newMember]);
+      navigateTo('member-detail', { memberId: newId });
+    }
+  };
+
+  // Physical Assessment initial record saving
+  const handleSaveAssessment = (memberId: string, assessment: AssessmentAwal) => {
+    setMembers((prev) =>
+      prev.map((m) => {
+        if (m.id === memberId) {
+          // Compile physical assessment only (user triggers AI profiling manually via button in detail screen)
+          return { ...m, assessment, aiProfiling: undefined };
+        }
+        return m;
+      })
+    );
+    navigateTo('member-detail', { memberId });
+  };
+
+  // Dynamic AI Profile trigger
+  const handleGenerateAIProfiling = (memberId: string) => {
+    setMembers((prev) =>
+      prev.map((m) => {
+        if (m.id === memberId && m.assessment) {
+          const aiProfiling = generateMockAIProfiling(m, m.assessment);
+          return { ...m, aiProfiling };
+        }
+        return m;
+      })
+    );
+  };
+
+  // Visual manually-edited AI Profiling update
+  const handleUpdateAIProfiling = (memberId: string, aiProfiling: AIProfilingResult) => {
+    setMembers((prev) =>
+      prev.map((m) => {
+        if (m.id === memberId) {
+          return { ...m, aiProfiling };
+        }
+        return m;
+      })
+    );
+  };
+
+  // Progress record trackers
+  const handleSaveProgressRecord = (memberId: string, record: ProgressRecord) => {
+    setMembers((prev) =>
+      prev.map((m) => {
+        if (m.id === memberId) {
+          const records = m.progressRecords || [];
+          const exists = records.some((r) => r.id === record.id);
+          const updatedRecords = exists
+            ? records.map((r) => (r.id === record.id ? record : r))
+            : [...records, record].sort((a, b) => b.tanggalProgress.localeCompare(a.tanggalProgress));
+          return { ...m, progressRecords: updatedRecords };
+        }
+        return m;
+      })
+    );
+  };
+
+  const handleDeleteProgressRecord = (memberId: string, recordId: string) => {
+    setMembers((prev) =>
+      prev.map((m) => {
+        if (m.id === memberId) {
+          const records = m.progressRecords || [];
+          const updatedRecords = records.filter((r) => r.id !== recordId);
+          return { ...m, progressRecords: updatedRecords };
+        }
+        return m;
+      })
+    );
+  };
+
+  const handleSaveAIProgressAnalysis = (memberId: string, analysis: AIProgressAnalysis) => {
+    setMembers((prev) =>
+      prev.map((m) => {
+        if (m.id === memberId) {
+          return { ...m, aiProgressAnalysis: analysis };
+        }
+        return m;
+      })
+    );
+  };
+
+  // Session trackers
+  const handleAddSession = (sessionData: Omit<Session, 'id' | 'workoutLogs'>) => {
+    const newSessionId = `s-${Date.now()}`;
+    const newSession: Session = {
+      ...sessionData,
+      id: newSessionId,
+      workoutLogs: []
+    };
+    setSessions((prev) => [...prev, newSession]);
+    navigateTo('session-detail', { sessionId: newSessionId });
+  };
+
+  const handleUpdateSession = (updatedSession: Session) => {
+    setSessions((prev) =>
+      prev.map((s) => (s.id === updatedSession.id ? updatedSession : s))
+    );
+  };
+
+  // Simulation Controls (Reset / Clear database for testing empty states)
+  const handleResetSimulator = () => {
+    setMembers(initialMembers);
+    setSessions(initialSessions);
+    navigateTo('dashboard');
+  };
+
+  const handleClearAllSimulator = () => {
+    setMembers([]);
+    setSessions([]);
+    navigateTo('dashboard');
+  };
+
+  // Main login screening routing
+  if (!isLoggedIn) {
+    return <LoginView onLogin={handleLogin} />;
+  }
+
+  // Active Screen Selector Switch
+  const renderActiveView = () => {
+    switch (activeView) {
+      case 'dashboard':
+        return (
+          <DashboardView
+            members={members}
+            sessions={sessions}
+            onNavigate={navigateTo}
+          />
+        );
+
+      case 'members':
+        return (
+          <MemberListView
+            members={members}
+            onNavigate={navigateTo}
+          />
+        );
+
+      case 'member-add':
+        return (
+          <MemberFormView
+            onSave={handleSaveMember}
+            onBack={goBack}
+          />
+        );
+
+      case 'member-edit': {
+        const id = navParams?.memberId;
+        const member = members.find((m) => m.id === id);
+        return (
+          <MemberFormView
+            memberToEdit={member}
+            onSave={handleSaveMember}
+            onBack={goBack}
+          />
+        );
+      }
+
+      case 'member-detail': {
+        const id = navParams?.memberId;
+        const member = members.find((m) => m.id === id);
+        if (!member) {
+          return (
+            <div className="text-center p-8 bg-white border rounded-xl">
+              <p className="text-red-505 font-bold">Data member tidak ditemukan.</p>
+              <button onClick={() => navigateTo('members')} className="mt-4 text-xs font-bold text-neutral-800">Kembali</button>
+            </div>
+          );
+        }
+        return (
+          <MemberDetailView
+            member={member}
+            sessions={sessions}
+            onNavigate={navigateTo}
+            onGenerateAI={handleGenerateAIProfiling}
+            onUpdateAI={(aiProf) => handleUpdateAIProfiling(member.id, aiProf)}
+            onAddSessionForMember={(mId) => {
+              // Redirect harian to Sesi list after pre-filling member with params
+              navigateTo('sessions', { selectMemberId: mId });
+            }}
+            onSaveProgress={(rec) => handleSaveProgressRecord(member.id, rec)}
+            onDeleteProgress={(recId) => handleDeleteProgressRecord(member.id, recId)}
+            onSaveAIProgress={(analysis) => handleSaveAIProgressAnalysis(member.id, analysis)}
+          />
+        );
+      }
+
+      case 'assessment-add': {
+        const id = navParams?.memberId;
+        const member = members.find((m) => m.id === id);
+        if (!member) {
+          return (
+            <div className="text-center p-8">
+              <p className="text-red-500 font-bold">Member tidak valid harian.</p>
+            </div>
+          );
+        }
+        return (
+          <AssessmentFormView
+            member={member}
+            onSave={(assess) => handleSaveAssessment(member.id, assess)}
+            onBack={goBack}
+          />
+        );
+      }
+
+      case 'sessions':
+        return (
+          <SessionListView
+            sessions={sessions}
+            members={members}
+            onNavigate={navigateTo}
+            onAddSession={handleAddSession}
+            navParams={navParams}
+          />
+        );
+
+      case 'session-detail': {
+        const id = navParams?.sessionId;
+        const session = sessions.find((s) => s.id === id);
+        if (!session) {
+          return (
+            <div className="text-center p-8">
+              <p className="text-red-500 font-bold">Data sesi tidak ditemukan.</p>
+              <button onClick={() => navigateTo('sessions')} className="mt-3 text-xs bg-neutral-900 px-3 py-1.5 text-white rounded-lg">Kembali</button>
+            </div>
+          );
+        }
+        const member = members.find((m) => m.id === session.memberId);
+        return (
+          <SessionDetailView
+            session={session}
+            member={member!}
+            onNavigate={navigateTo}
+            onUpdateSession={handleUpdateSession}
+          />
+        );
+      }
+
+      case 'report-preview': {
+        const sId = navParams?.sessionId;
+        const session = sessions.find((s) => s.id === sId);
+        if (!session) return <p className="text-center">Sesi tidak valid</p>;
+        const member = members.find((m) => m.id === session.memberId);
+        return (
+          <ReportPreviewView
+            session={session}
+            member={member!}
+            trainer={trainer}
+            onBack={goBack}
+            onUpdateSession={handleUpdateSession}
+          />
+        );
+      }
+
+      case 'reports':
+        return (
+          <ReportListView
+            sessions={sessions}
+            members={members}
+            onNavigate={navigateTo}
+          />
+        );
+
+      case 'settings':
+        return (
+          <SettingsView
+            trainer={trainer}
+            onUpdateTrainer={setTrainer}
+            onResetData={handleResetSimulator}
+            onClearAllData={handleClearAllSimulator}
+            onLogout={handleLogout}
+          />
+        );
+
+      default:
+        return <p className="text-center">Halaman tidak ditemukan.</p>;
+    }
+  };
+
+  return (
+    <LayoutShell
+      activeView={activeView}
+      onNavigate={navigateTo}
+      trainer={trainer}
+      onLogout={handleLogout}
+    >
+      {renderActiveView()}
+    </LayoutShell>
+  );
+}
