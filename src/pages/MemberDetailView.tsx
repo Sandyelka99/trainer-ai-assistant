@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   ArrowLeft, 
@@ -37,6 +37,7 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import MemberAssessmentPanel from '../components/member/MemberAssessmentPanel';
+import { getAssessment } from '../services/assessmentService';
 import { LineChart as ReLineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Member, Session, AIProfilingResult, AssessmentAwal, ProgressRecord, AIProgressAnalysis } from '../types';
 import { calculateBMI, generateMockAIProgressAnalysis } from '../utils/aiGenerator';
@@ -70,6 +71,42 @@ export default function MemberDetailView({
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [isSimulatingAI, setIsSimulatingAI] = useState(false);
   const [isEditingAI, setIsEditingAI] = useState(false);
+  const [backendAssessment, setBackendAssessment] = useState<Record<string, any> | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadBackendAssessment() {
+      if (!member?.id) {
+        setBackendAssessment(null);
+        return;
+      }
+
+      try {
+        const response = await getAssessment(member.id);
+        if (isMounted) {
+          setBackendAssessment(response?.assessment || null);
+        }
+      } catch (error: any) {
+        const message = error?.message || String(error);
+        if (isMounted) {
+          if (message.includes('Assessment not found') || message.includes('404')) {
+            setBackendAssessment(null);
+          } else {
+            console.error('Failed to load assessment for member overview:', error);
+          }
+        }
+      }
+    }
+
+    loadBackendAssessment();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [member?.id]);
+
+  const overviewAssessment = backendAssessment || member.assessment || null;
 
   // States for visual AI editing form
   const [ringkasanKondisi, setRingkasanKondisi] = useState('');
@@ -570,11 +607,11 @@ export default function MemberDetailView({
 
                 {(() => {
                   const hasRecords = member.progressRecords && member.progressRecords.length > 0;
-                  const initWeight = member.assessment?.beratSaatIni || member.beratBadan;
+                  const initWeight = Number(overviewAssessment?.currentWeightKg ?? overviewAssessment?.beratSaatIni ?? member.beratBadan ?? 0);
                   const curWeight = hasRecords ? member.progressRecords![0].beratBadan : member.beratBadan;
                   const deltaWeight = curWeight - initWeight;
 
-                  const initWaist = member.assessment?.lingkarPerut || 0;
+                  const initWaist = Number(overviewAssessment?.waistCm ?? overviewAssessment?.lingkarPerut ?? 0);
                   const curWaist = hasRecords ? member.progressRecords![0].lingkarPerut : initWaist;
                   const deltaWaist = curWaist - initWaist;
 
@@ -661,11 +698,11 @@ export default function MemberDetailView({
                       ) : (
                         <span className="w-5 h-5 rounded-full border-2 border-neutral-300 shrink-0 flex items-center justify-center text-[10px] font-bold text-neutral-400">2</span>
                       )}
-                      <span className={member.assessment ? 'text-neutral-400 line-through' : 'font-bold text-neutral-700'}>
-                        Mengisi Assessment Biomekanik Awal ({member.assessment ? 'Lengkap' : 'Belum Lengkap'})
+                      <span className={overviewAssessment ? 'text-neutral-400 line-through' : 'font-bold text-neutral-700'}>
+                        Mengisi Assessment Biomekanik Awal ({overviewAssessment ? 'Lengkap' : 'Belum Lengkap'})
                       </span>
                     </div>
-                    {!member.assessment && (
+                    {!overviewAssessment && (
                       <button
                         onClick={() => onNavigate('assessment-add', { memberId: member.id })}
                         className="bg-neutral-900 hover:bg-neutral-800 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shrink-0 cursor-pointer"
