@@ -40,6 +40,7 @@ model Member {
   assessment       MemberAssessment?
   aiProfilings AiProfiling[]
   sessions TrainingSession[]
+  sessionReports SessionReport[]
 }
 
 model MemberAssessment {
@@ -109,6 +110,7 @@ model TrainingSession {
 
   @@index([memberId])
   @@map("sessions")
+  report SessionReport?
 }
 
 model WorkoutLog {
@@ -131,4 +133,29 @@ model WorkoutLog {
 
   @@index([sessionId])
   @@map("workout_logs")
+}
+
+
+model SessionReport {
+  id                         String   @id @default(cuid())
+  sessionId                  String   @unique
+  memberId                   String
+  result                     Json
+  aiSummary                  String?
+  performanceNotes           String?
+  techniqueNotes             String?
+  riskNotes                  String?
+  nextSessionRecommendation  String?
+  homework                   String?
+  trainerNotes               String?
+  memberFriendlyMessage      String?
+  status                     String   @default("draft")
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  session TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  member  Member          @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@map("session_reports")
 }
