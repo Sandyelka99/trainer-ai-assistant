@@ -37,6 +37,7 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import MemberAssessmentPanel from '../components/member/MemberAssessmentPanel';
+import MemberAiProfilingPanel from '../components/member/MemberAiProfilingPanel';
 import { getAssessment } from '../services/assessmentService';
 import { LineChart as ReLineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Member, Session, AIProfilingResult, AssessmentAwal, ProgressRecord, AIProgressAnalysis } from '../types';
@@ -818,6 +819,8 @@ export default function MemberDetailView({
         {/* TAB 3: AI PROFILING */}
         {activeTab === 'ai' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+                <MemberAiProfilingPanel memberId={member.id} />
+                {/* Legacy AI profiling UI retained below for now. */}
             {!member.assessment ? (
               <div className="bg-white border border-neutral-200 p-8 rounded-3xl text-center shadow-xs flex flex-col items-center max-w-lg mx-auto">
                 <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center mb-4 border border-amber-100">
