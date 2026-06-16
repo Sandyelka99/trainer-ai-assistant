@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const authRoutes = require('./routes/authRoutes');
 const memberRoutes = require('./routes/memberRoutes');
 const aiProfilingRoutes = require('./routes/aiProfilingRoutes');
+const sessionRoutes = require('./routes/sessionRoutes');
 const { FRONTEND_URL } = require('./config/env');
 const { errorHandler } = require('./middleware/errorHandler');
 
@@ -16,6 +17,7 @@ app.use(cors({ origin: FRONTEND_URL }));
 app.use('/api/auth', authRoutes);
 app.use('/api/members', memberRoutes);
 app.use('/api/members', aiProfilingRoutes);
+app.use('/api/members', sessionRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });

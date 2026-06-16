@@ -39,6 +39,7 @@ model Member {
   updatedAt        DateTime @updatedAt
   assessment       MemberAssessment?
   aiProfilings AiProfiling[]
+  sessions TrainingSession[]
 }
 
 model MemberAssessment {
@@ -84,4 +85,50 @@ model AiProfiling {
 
   @@index([memberId])
   @@map("ai_profilings")
+}
+
+
+model TrainingSession {
+  id                String   @id @default(cuid())
+  memberId          String
+  date              DateTime
+  sessionNumber     Int?
+  durationMinutes   Int?
+  focus             String?
+  status            String   @default("planned")
+  energyLevel       Int?
+  performanceLevel  Int?
+  painLevel         String?
+  painArea          String?
+  trainerNotes      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  member      Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  workoutLogs WorkoutLog[]
+
+  @@index([memberId])
+  @@map("sessions")
+}
+
+model WorkoutLog {
+  id              String   @id @default(cuid())
+  sessionId       String
+  exerciseName    String
+  category        String?
+  sets            Int?
+  reps            String?
+  load            String?
+  loadUnit        String?
+  duration        String?
+  rpe             Int?
+  techniqueNotes  String?
+  order           Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  session TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("workout_logs")
 }
