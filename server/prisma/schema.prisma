@@ -38,6 +38,7 @@ model Member {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
   assessment       MemberAssessment?
+  aiProfilings AiProfiling[]
 }
 
 model MemberAssessment {
@@ -66,4 +67,21 @@ model MemberAssessment {
   trainerNotes           String?
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
+}
+
+
+model AiProfiling {
+  id            String   @id @default(cuid())
+  memberId      String
+  inputSnapshot Json
+  result        Json
+  summary       String?
+  riskLevel     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@map("ai_profilings")
 }
