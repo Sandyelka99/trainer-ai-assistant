@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import MemberAssessmentPanel from '../components/member/MemberAssessmentPanel';
 import MemberAiProfilingPanel from '../components/member/MemberAiProfilingPanel';
+import MemberSessionPanel from '../components/member/MemberSessionPanel';
 import { getAssessment } from '../services/assessmentService';
 import { LineChart as ReLineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Member, Session, AIProfilingResult, AssessmentAwal, ProgressRecord, AIProgressAnalysis } from '../types';
@@ -1183,6 +1184,8 @@ export default function MemberDetailView({
         {/* TAB 4: SESSION HISTORY LIST */}
         {activeTab === 'sesi' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
+                <MemberSessionPanel memberId={member.id} />
+                {/* Backend-connected session panel. Legacy session UI retained below for now. */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-neutral-100">
               <div>
                 <h4 className="font-extrabold text-base text-neutral-900">Riwayat Sesi Latihan member ({memberSessions.length})</h4>
