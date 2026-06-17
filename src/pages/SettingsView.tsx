@@ -116,62 +116,7 @@ export default function SettingsView({
       </div>
 
       {/* Simulator Actions card */}
-      <div className="bg-white rounded-2.5xl border border-neutral-200 p-6 shadow-xs space-y-4">
-        
-        <div className="flex items-center space-x-2.5 border-b border-neutral-100 pb-3">
-          <Settings className="w-5 h-5 text-amber-600" />
-          <h3 className="font-extrabold text-neutral-900 text-base">Kontrol Simulasi & Uji Empty State</h3>
-        </div>
-
-        <p className="text-xs text-neutral-550 leading-relaxed">
-          Gunakan tombol di bawah untuk mengetes skenario aplikasi dengan data penuh (mock data default) atau menghapus semua data untuk mengamati modul <strong>Empty States</strong> aplikasi:
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          
-          {/* RESET DATA BUTTON */}
-          <button
-            id="settings-reset-mock-btn"
-            onClick={() => {
-              if (confirm('Apakah Anda ingin memuat ulang 4 member default dan log latihan sesi ke database simulasi? Perubahan kustom Anda akan tertimpa.')) {
-                onResetData();
-                alert('Database simulasi berhasil di-reset dengan 4 member default!');
-              }
-            }}
-            className="flex items-center justify-between p-4 bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-800 rounded-xl transition-all cursor-pointer group font-bold text-xs"
-          >
-            <div className="flex items-center space-x-2.5">
-              <RefreshCw className="w-4 h-4 text-sky-600 group-hover:rotate-180 transition-transform duration-500" />
-              <span>Muat Ulang Default Mock Data</span>
-            </div>
-          </button>
-
-          {/* CLEAR ALL DATA BUTTON (FOR EMPTY STATES) */}
-          <button
-            id="settings-clear-all-btn"
-            onClick={() => {
-              if (confirm('UJI EMPTY STATE: Anda yakin ingin menghapus semua member dan sesi harian? Ini berguna untuk mengulas tampilan "Belum ada data" aplikasi.')) {
-                onClearAllData();
-                alert('Semua data member dan sesi dihapus! Silakan ulas dashboard dan halaman utama.');
-              }
-            }}
-            className="flex items-center justify-between p-4 bg-red-50 border border-red-200 hover:bg-red-100 text-red-800 rounded-xl transition-all cursor-pointer group font-bold text-xs"
-          >
-            <div className="flex items-center space-x-2.5">
-              <Trash2 className="w-4 h-4 text-red-600" />
-              <span>Hapus Semua (Uji Empty State)</span>
-            </div>
-          </button>
-
-        </div>
-        
-        <div className="pt-2">
-          <span className="text-[10px] text-neutral-400 block bg-neutral-50 p-2.5 rounded-lg border border-neutral-100 font-mono">
-            💡 Tips Empty State: Setelah mengklik &ldquo;Hapus Semua&rdquo;, buka menu <strong>Dashboard</strong>, <strong>Members</strong>, atau <strong>Sesi Latihan</strong> untuk melihat layout ramah pengguna saat data kosong.
-          </span>
-        </div>
-
-      </div>
+      {/* Mock/simulation controls removed from final UI. */}
 
       {/* Logout/Exit app button */}
       <button
