@@ -116,14 +116,24 @@ async function getOwnedSessionReportContext({ memberId, sessionId, trainerId }) 
     throw createHttpError('Session report not found. Generate AI summary first.', 404);
   }
 
+  const trainerProfile =
+    prisma.trainerProfile
+      ? await prisma.trainerProfile.findUnique({
+          where: {
+            userId: trainerId,
+          },
+        })
+      : null;
+
   return {
     member: session.member,
     session,
     report,
+    trainerProfile,
   };
 }
 
-function generatePdfBuffer({ member, session, report }) {
+function generatePdfBuffer({ member, session, report, trainerProfile }) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: 'A4',
@@ -142,6 +152,9 @@ function generatePdfBuffer({ member, session, report }) {
     doc.on('error', reject);
 
     const result = report.result || {};
+    const trainerName = trainerProfile?.trainerName || 'Trainer';
+    const gymName = trainerProfile?.gymName || '-';
+    const trainerBio = trainerProfile?.bio || '';
 
     doc.font('Helvetica-Bold').fontSize(18).fillColor('#111111').text('Trainer AI Assistant');
     doc.font('Helvetica').fontSize(10).fillColor('#666666').text('Laporan Sesi Latihan Personal Trainer');
@@ -151,6 +164,8 @@ function generatePdfBuffer({ member, session, report }) {
     doc.moveDown(0.6);
 
     keyValue(doc, 'Member', member.name || member.nama || member.id);
+    keyValue(doc, 'Trainer', trainerName);
+    keyValue(doc, 'Gym / Studio', gymName);
     keyValue(doc, 'Tanggal Sesi', formatDate(session.date));
     keyValue(doc, 'Sesi Ke', session.sessionNumber || '-');
     keyValue(doc, 'Fokus', session.focus || '-');
@@ -200,6 +215,14 @@ function generatePdfBuffer({ member, session, report }) {
 
     sectionTitle(doc, 'Pesan untuk Member');
     paragraph(doc, report.memberFriendlyMessage || result.memberFriendlyMessage || '-');
+
+    sectionTitle(doc, 'Profil Trainer');
+    keyValue(doc, 'Nama Trainer', trainerName);
+    keyValue(doc, 'Gym / Studio', gymName);
+    if (trainerBio) {
+      doc.moveDown(0.3);
+      paragraph(doc, trainerBio);
+    }
 
     sectionTitle(doc, 'Disclaimer');
     paragraph(
