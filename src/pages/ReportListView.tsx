@@ -232,7 +232,7 @@ export default function ReportListView({ sessions, members, onNavigate }: Report
                             Generated
                           </span>
                         ) : (
-                          <span className="text-xs text-neutral-400">Belum diulas AI</span>
+                          <span className="text-xs text-neutral-400">Belum ada AI Summary</span>
                         )}
                       </td>
                       <td className="px-6 py-4 text-right">

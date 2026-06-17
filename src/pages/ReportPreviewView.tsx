@@ -329,7 +329,7 @@ return (
               ) : (
                 /* Fallback simple summary text */
                 <div className="text-xs leading-relaxed text-neutral-200 font-semibold italic">
-                  {session.aiSessionSummary || 'Sesi selesai dicatat oleh personal trainer. Tidak ada anjuran ulasan AI yang tersimpan.'}
+                  {session.aiSessionSummary || 'Sesi selesai dicatat oleh personal trainer. Ringkasan AI backend akan tampil setelah AI Session Summary dibuat.'}
                 </div>
               )}
             </div>
@@ -356,8 +356,8 @@ return (
             {/* Trainer Signature sign-off */}
             <div className="pt-4 flex justify-between items-center text-xs border-t border-neutral-200 text-neutral-600">
               <div>
-                <p className="font-extrabold text-neutral-900 leading-tight">Coach Adrian Wijaya, CSCS</p>
-                <p className="text-[10px] text-neutral-400">Personal Trainer Penanggungjawab</p>
+                <p className="font-extrabold text-neutral-900 leading-tight">{trainer.name || 'Trainer'}</p>
+                <p className="text-[10px] text-neutral-400">Personal Trainer Penanggung Jawab</p>
               </div>
               <div className="text-center font-bold text-neutral-900 border-t border-neutral-900 pt-2 w-32 shrink-0">
                 Tanda Tangan Trainer

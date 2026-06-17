@@ -231,7 +231,7 @@ export default function MemberSessionPanel({ memberId }: Props) {
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-emerald-600">
-              Backend Session
+              Sesi Latihan
             </p>
             <h3 className="mt-1 text-xl font-black text-neutral-950">
               Sesi Latihan & Workout Log
@@ -377,7 +377,7 @@ export default function MemberSessionPanel({ memberId }: Props) {
             disabled={isSavingSession}
             className="mt-4 rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-black text-neutral-950 transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
           >
-            {isSavingSession ? 'Menyimpan...' : 'Simpan Sesi ke Backend'}
+            {isSavingSession ? 'Menyimpan...' : 'Simpan Sesi'}
           </button>
         </div>
 
@@ -494,7 +494,7 @@ export default function MemberSessionPanel({ memberId }: Props) {
             disabled={isSavingWorkout || !selectedSession}
             className="mt-4 rounded-2xl bg-neutral-950 px-5 py-3 text-sm font-black text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isSavingWorkout ? 'Menyimpan...' : 'Tambah Workout ke Backend'}
+            {isSavingWorkout ? 'Menyimpan...' : 'Tambah Workout'}
           </button>
         </div>
       </div>

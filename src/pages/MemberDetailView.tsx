@@ -145,7 +145,7 @@ export default function MemberDetailView({
   const [inputFotoSamping, setInputFotoSamping] = useState('');
   const [inputFotoBelakang, setInputFotoBelakang] = useState('');
 
-  // AI Progress Analysis generation states
+  // AI Progress Simulasi Analysis — Simulasi Lokal generation states
   const [isGeneratingAIProgress, setIsGeneratingAIProgress] = useState(false);
   const [isEditingAIProgress, setIsEditingAIProgress] = useState(false);
   const [editedAIProgress, setEditedAIProgress] = useState<AIProgressAnalysis | null>(null);
@@ -1440,24 +1440,24 @@ export default function MemberDetailView({
                       <span>Dokumentasi Foto Fisik (Depan, Samping, Belakang)</span>
                     </h5>
                     <p className="text-[11px] text-neutral-400 mb-3 leading-relaxed">
-                      Layanan local fungsional. Karena batasan browser offline, Anda dapat memilih mock foto representatif untuk memotivasi member secara instan.
+                      Layanan local fungsional. Karena batasan browser offline, Anda dapat memilih foto contoh untuk memotivasi member secara instan.
                     </p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="p-3 bg-white border rounded-xl flex flex-col items-center justify-center text-center">
                         <ImageIcon className="w-5 h-5 text-neutral-350 mb-1" />
                         <span className="text-[10px] font-extrabold text-neutral-700">Foto Tampak Depan</span>
-                        <span className="text-[9px] text-emerald-600 font-mono mt-1 font-semibold">{inputFotoDepan ? '✓ Mock Loaded' : 'Dummy Auto-Set'}</span>
+                        <span className="text-[9px] text-emerald-600 font-mono mt-1 font-semibold">{inputFotoDepan ? '✓ Foto tersimpan' : 'Foto otomatis'}</span>
                       </div>
                       <div className="p-3 bg-white border rounded-xl flex flex-col items-center justify-center text-center">
                         <ImageIcon className="w-5 h-5 text-neutral-350 mb-1" />
                         <span className="text-[10px] font-extrabold text-neutral-700">Foto Tampak Samping</span>
-                        <span className="text-[9px] text-emerald-600 font-mono mt-1 font-semibold">{inputFotoSamping ? '✓ Mock Loaded' : 'Dummy Auto-Set'}</span>
+                        <span className="text-[9px] text-emerald-600 font-mono mt-1 font-semibold">{inputFotoSamping ? '✓ Foto tersimpan' : 'Foto otomatis'}</span>
                       </div>
                       <div className="p-3 bg-white border rounded-xl flex flex-col items-center justify-center text-center">
                         <ImageIcon className="w-5 h-5 text-neutral-350 mb-1" />
                         <span className="text-[10px] font-extrabold text-neutral-700">Foto Tampak Belakang</span>
-                        <span className="text-[9px] text-emerald-600 font-mono mt-1 font-semibold">{inputFotoBelakang ? '✓ Mock Loaded' : 'Dummy Auto-Set'}</span>
+                        <span className="text-[9px] text-emerald-600 font-mono mt-1 font-semibold">{inputFotoBelakang ? '✓ Foto tersimpan' : 'Foto otomatis'}</span>
                       </div>
                     </div>
 
@@ -1472,7 +1472,7 @@ export default function MemberDetailView({
                         }}
                         className="text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-100 hover:bg-emerald-100 px-3 py-1 rounded-lg transition"
                       >
-                        Pasang Foto Kebugaran Dummy
+                        Pilih Foto Kebugaran Contoh
                       </button>
                     </div>
                   </div>
@@ -1637,7 +1637,7 @@ export default function MemberDetailView({
                       ) : (
                         <>
                           <Sparkles className="w-3.5 h-3.5" />
-                          <span>Generate AI Progress Analysis</span>
+                          <span>Generate Simulasi Progress Analysis — Simulasi Lokal</span>
                         </>
                       )}
                     </button>
@@ -1670,7 +1670,7 @@ export default function MemberDetailView({
                         <div className="flex items-center space-x-2">
                           <Sparkles className="w-5 h-5 text-emerald-700 animate-pulse" />
                           <div>
-                            <h4 className="font-black text-neutral-900 text-sm md:text-base">AI Progress Analysis & Medis Evaluasi</h4>
+                            <h4 className="font-black text-neutral-900 text-sm md:text-base">AI Progress Simulasi Analysis — Simulasi Lokal — Simulasi Lokal</h4>
                             <p className="text-[10px] text-neutral-500">Menganalisis status kebugaran harian, rasio kencang metrik tubuh, dan evaluasi performance latihan meluncur.</p>
                           </div>
                         </div>
@@ -1860,9 +1860,9 @@ export default function MemberDetailView({
                         <div className="bg-white border rounded-2xl p-6 text-center space-y-3">
                           <Activity className="w-8 h-8 text-emerald-600/30 mx-auto" />
                           <div>
-                            <h5 className="font-extrabold text-neutral-800 text-xs">Analisis Perkembangan AI Belum Dibuat</h5>
+                            <h5 className="font-extrabold text-neutral-800 text-xs">Simulasi Progress Belum Dibuat</h5>
                             <p className="text-[11px] text-neutral-450 max-w-sm mx-auto leading-relaxed mt-0.5">
-                              Pindai fluktuasi grafik dan database fisik member untuk memformulasikan saran fase latihan cerdas berikutnya.
+                              Modul ini masih simulasi lokal. Belum terhubung backend dan belum dipakai sebagai laporan final. Data ini tidak disimpan ke backend.
                             </p>
                           </div>
                           <button 
@@ -1870,7 +1870,7 @@ export default function MemberDetailView({
                             className="text-[11px] font-black bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl transition inline-flex items-center space-x-1 shadow-xs"
                           >
                             <Sparkles className="w-3.5 h-3.5" />
-                            <span>Generate Analisis AI Sekarang</span>
+                            <span>Generate Simulasi Progress</span>
                           </button>
                         </div>
                       )}
@@ -2233,7 +2233,7 @@ export default function MemberDetailView({
                 </div>
                 <div className="text-left sm:text-right text-xs text-neutral-600 font-medium">
                   <p><strong>Tanggal Cetak:</strong> {new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-                  <p><strong>Personal Trainer:</strong> Coach Adrian Wijaya, CSCS</p>
+                  <p><strong>Personal Trainer:</strong> Personal Trainer Penanggung Jawab</p>
                 </div>
               </div>
 

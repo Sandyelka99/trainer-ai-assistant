@@ -63,7 +63,7 @@ export default function DashboardView({ members, sessions, onNavigate }: Dashboa
         <div className="max-w-xl z-10 relative space-y-2">
           <div className="inline-flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-3 py-1 rounded-full text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Fokus Tahap 6: Finalisasi Dashboard & UI/UX</span>
+            <span>Ringkasan Operasional Trainer</span>
           </div>
           <h2 className="text-2xl md:text-3xl.5 font-extrabold tracking-tight text-white leading-tight">
             Selamat Datang, Coach!
