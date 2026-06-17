@@ -893,7 +893,7 @@ export default function SessionDetailView({
                     }}
                     className="text-xs bg-neutral-100 hover:bg-neutral-200 text-neutral-600 font-bold px-3 py-1.5 rounded-lg cursor-pointer"
                   >
-                    Reset ke Mock AI
+                    Reset Simulasi AI
                   </button>
                 </div>
               )}
@@ -1342,7 +1342,7 @@ export default function SessionDetailView({
                 type="button"
                 onClick={() => {
                   setShowAISummaryAlert(false);
-                  // Optionally trigger a mock summary text just to keep the UI alive and gorgeous!
+                  // Optionally trigger a fallback summary text just to keep the UI alive and gorgeous!
                   const activeLats = session.workoutLogs.map(l => l.namaLatihan).join(', ');
                   const summaryText = `Evaluasi Sesi ke-${session.sesiKe}: Member telah merampungkan porsi latihan ${activeLats} dengan biomekanika joint yang ${performa >= 4 ? 'terpantau aman dan terkontrol' : 'membutuh modifikasi form pada panggul'}. RPE rata-rata ${rpe} menandakan rangsangan optimal. Catatan keluhan: "${keluhanNyeri}".`;
                   onUpdateSession({

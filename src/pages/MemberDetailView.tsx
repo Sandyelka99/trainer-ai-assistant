@@ -140,7 +140,7 @@ export default function MemberDetailView({
   const [inputLingkarDada, setInputLingkarDada] = useState<number>(0);
   const [inputProgressCatatan, setInputProgressCatatan] = useState('');
   
-  // Dummy images faked fungsionally
+  // Contoh images faked fungsionally
   const [inputFotoDepan, setInputFotoDepan] = useState('');
   const [inputFotoSamping, setInputFotoSamping] = useState('');
   const [inputFotoBelakang, setInputFotoBelakang] = useState('');
@@ -312,8 +312,8 @@ export default function MemberDetailView({
     }
   };
 
-  const handleResetAIProgressToMock = () => {
-    if (confirm('Kembalikan analisis progres ke pengaturan bawaan AI (Mock)?')) {
+  const handleResetAIProgressToSimulasi = () => {
+    if (confirm('Kembalikan analisis progres ke pengaturan bawaan AI (Simulasi)?')) {
       const generated = generateMockAIProgressAnalysis(member, memberSessions);
       if (onSaveAIProgress) {
         onSaveAIProgress(generated);
@@ -1433,7 +1433,7 @@ export default function MemberDetailView({
                     </div>
                   </div>
 
-                  {/* Mock Image Upload Block */}
+                  {/* Simulasi Image Upload Block */}
                   <div className="bg-neutral-55 border border-dashed border-neutral-200 p-4 rounded-2xl">
                     <h5 className="text-xs font-bold text-neutral-800 mb-3 flex items-center space-x-1">
                       <Camera className="w-4 h-4 text-emerald-650" />
@@ -1468,7 +1468,7 @@ export default function MemberDetailView({
                           setInputFotoDepan('https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=120&auto=format&fit=crop');
                           setInputFotoSamping('https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=120&auto=format&fit=crop');
                           setInputFotoBelakang('https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=120&auto=format&fit=crop');
-                          alert('Mock foto berhasil diisi dummy premium silhouette!');
+                          alert('Foto contoh berhasil dipasang.');
                         }}
                         className="text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-100 hover:bg-emerald-100 px-3 py-1 rounded-lg transition"
                       >
@@ -1687,10 +1687,10 @@ export default function MemberDetailView({
                                   Edit Analysis
                                 </button>
                                 <button 
-                                  onClick={handleResetAIProgressToMock}
+                                  onClick={handleResetAIProgressToSimulasi}
                                   className="text-[10px] font-bold bg-white text-rose-700 border border-rose-100 hover:bg-rose-50 px-2 py-1 rounded-lg transition"
                                 >
-                                  Reset ke Mock AI
+                                  Reset Simulasi Progress
                                 </button>
                               </>
                             ) : null}
@@ -2123,7 +2123,7 @@ export default function MemberDetailView({
                 <h4 className="font-extrabold text-neutral-900 text-base">Riwayat Laporan Biomekanika AI Klien</h4>
               </div>
               <p className="text-xs text-neutral-500 leading-relaxed font-semibold">
-                Riwayat berkas digital dan ulasan laporan selesai untuk klien fungsional **{member.nama}**. Seluruh laporan yang sudah dibuat ulasan AI-nya siap didereskan, dicetak sebagai PDF, atau dibagikan ke WhatsApp member.
+                Riwayat berkas digital dan ulasan laporan selesai untuk klien fungsional **{member.nama}**. Seluruh laporan yang sudah dibuat ulasan AI-nya siap didereskan, dicetak sebagai PDF, atau diunduh untuk member.
               </p>
             </div>
 
@@ -2182,7 +2182,7 @@ export default function MemberDetailView({
                             </span>
                           ) : rStatus === 'Sent' ? (
                             <span className="text-[9px] font-mono font-bold uppercase tracking-widest bg-emerald-50 text-emerald-800 p-2 border border-emerald-250 rounded-lg font-bold">
-                              🚀 Sent (Terkirim WA)
+                              PDF Siap Diunduh
                             </span>
                           ) : rStatus === 'Ready' ? (
                             <span className="text-[9px] font-mono font-bold uppercase tracking-widest bg-sky-50 text-sky-800 p-2 border border-sky-150 rounded-lg font-bold">
@@ -2224,7 +2224,7 @@ export default function MemberDetailView({
             {false && (
               <div className="bg-white border-2 border-neutral-250 p-6 sm:p-10 rounded-3xl shadow-sm space-y-8 select-none print:border-0 print:p-0">
               
-              {/* Header Letterhead mockup */}
+              {/* Header Letterhead simulasiup */}
               <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-6 border-b-2 border-neutral-900">
                 <div>
                   <h1 className="font-extrabold text-neutral-950 text-2xl tracking-tight leading-none">TRAINER AI INSIGHTS</h1>

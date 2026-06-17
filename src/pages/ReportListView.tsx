@@ -64,7 +64,7 @@ export default function ReportListView({ sessions, members, onNavigate }: Report
       <div>
         <h2 className="text-2.5xl font-extrabold tracking-tight text-neutral-900">Arsip & Laporan Latihan</h2>
         <p className="text-xs text-neutral-500">
-          Ulasan biomekanika AI, draf ringkasan latihan, dan preview PDF digital siap kirim WhatsApp ke member.
+          Ulasan biomekanika AI, draf ringkasan latihan, dan preview PDF digital siap diunduh untuk member.
         </p>
       </div>
 
