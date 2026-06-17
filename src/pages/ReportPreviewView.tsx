@@ -42,21 +42,21 @@ export default function ReportPreviewView({
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleShareWhatsApp = () => {
+  const handleSharePDF = () => {
     if (onUpdateSession) {
       onUpdateSession({
         ...session,
         reportStatus: 'Sent'
       });
     }
-    triggerToast("Link laporan berhasil dibagikan ke WhatsApp Member!");
+    triggerToast("Laporan PDF berhasil disiapkan.");
   };
 
   const handleDownloadPDF = () => {
     triggerToast("Laporan PDF berhasil diunduh ke penyimpanan perangkat.");
   };
 
-  const getWhatsAppMessage = () => {
+  const getPDFMessage = () => {
     return `Halo ${member.nama},\n\nBerikut adalah *Laporan Sesi Latihan #${session.sesiKe}* - Fokus: *${session.fokusSesi}* bersamaku Coach ${trainer.name} di ${trainer.gymName}.\n\n*Ringkasan Sesi:* ${session.aiSummaryDetailed?.ringkasanSesi || session.aiSessionSummary || 'Sesi selesai dengan baik.'}\n*Homework:* ${session.aiSummaryDetailed?.homework || 'Pertahankan mobilitas fisik harian.'}\n\n\n👉 n.id}`;
   };
 
@@ -98,7 +98,7 @@ return (
       className="space-y-6 max-w-6xl mx-auto pb-12"
     >
       
-      {/* Toast Alert panel for dummy actions */}
+      {/* Toast Alert panel */}
       <AnimatePresence>
         {toastMessage && (
           <motion.div
@@ -142,7 +142,7 @@ return (
       {/* PRINTABLE REPORT PREVIEW CARD WITH OPTIMIZED DUAL COLUMN GRID DESKTOP */}
       <div className="bg-white rounded-3xl border border-neutral-200 p-5 md:p-10 shadow-sm space-y-6 print:p-0 print:border-none print:shadow-none print:space-y-4 font-sans">
         
-        {/* Letterhead Mockup header */}
+        {/* Report preview header */}
         <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-5 border-b-2 border-neutral-900">
           <div>
             <div className="flex items-center space-x-2 text-neutral-900 mb-1">
@@ -185,7 +185,7 @@ return (
                   <strong className="text-neutral-800 text-sm">{member.nama}</strong>
                 </div>
                 <div>
-                  <span className="text-neutral-400 font-bold block text-[10px]">Kontak WhatsApp</span>
+                  <span className="text-neutral-400 font-bold block text-[10px]">Laporan PDF</span>
                   <span className="font-mono text-neutral-700">{member.whatsapp}</span>
                 </div>
                 <div>
@@ -387,13 +387,13 @@ return (
           <h4 className="font-extrabold text-neutral-900 text-sm">Download Laporan PDF</h4>
         </div>
         <p className="text-xs text-neutral-500">
-          Sistem menyusun draft teks siap kirim ke nomor WhatsApp klien. Ketuk &ldquo;Bagikan WA&rdquo; untuk mengubah status laporan sesi menjadi **Sent (Terkirim)** dan menyalin draf.
+          Unduh laporan sesi resmi dalam format PDF.
         </p>
 
-        {/* WhatsApp bubbles emulator */}
+        {/* PDF bubbles emulator */}
         <div className="bg-emerald-100/40 p-4.5 rounded-2xl border border-emerald-200/50 space-y-3 max-w-xl">
           <div className="flex gap-2">
-            <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-1">WA</span>
+            <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-1">PDF</span>
           <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-5 text-center">
             <p className="text-sm font-semibold text-neutral-600">
               Laporan PDF siap diunduh. Gunakan tombol di bawah untuk menyimpan file.
@@ -402,7 +402,7 @@ return (
           </div>
         </div>
 
-        {/* Sharing dummy buttons */}
+        {/* PDF download action */}
         <div className="flex flex-col sm:flex-row gap-2 pt-1">
 
           
