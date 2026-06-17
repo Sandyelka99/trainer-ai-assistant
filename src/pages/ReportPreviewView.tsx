@@ -17,6 +17,7 @@ import {
   Smartphone
 } from 'lucide-react';
 import { Member, Session, WorkoutLog } from '../types';
+import { downloadSessionReportPdf } from '../services/sessionReportService';
 
 interface ReportPreviewViewProps {
   session: Session;
@@ -59,7 +60,38 @@ export default function ReportPreviewView({
     return `Halo ${member.nama},\n\nBerikut adalah *Laporan Sesi Latihan #${session.sesiKe}* - Fokus: *${session.fokusSesi}* bersamaku Coach ${trainer.name} di ${trainer.gymName}.\n\n*Ringkasan Sesi:* ${session.aiSummaryDetailed?.ringkasanSesi || session.aiSessionSummary || 'Sesi selesai dengan baik.'}\n*Homework:* ${session.aiSummaryDetailed?.homework || 'Pertahankan mobilitas fisik harian.'}\n\nUlas preview lengkap PDF kamu di sini:\n👉 https://trainer-ai.studio/report-download/${session.id}`;
   };
 
-  return (
+    async function handleBackendPdfDownload() {
+    try {
+      const memberId = session.memberId;
+      const sessionId = session.id;
+
+      if (!memberId || !sessionId) {
+        alert('Member ID atau Session ID tidak ditemukan.');
+        return;
+      }
+
+      const { blob, filename } = await downloadSessionReportPdf(memberId, sessionId);
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = filename || `session-report-${sessionId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(() => {
+        window.URL.revokeObjectURL(url);
+      }, 1000);
+
+      alert('PDF berhasil diunduh.');
+    } catch (error: any) {
+      console.error('Download PDF gagal:', error);
+      alert(error?.message || 'Download PDF gagal.');
+    }
+  }
+
+return (
     <motion.div 
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
@@ -386,7 +418,7 @@ export default function ReportPreviewView({
           </button>
           
           <button
-            onClick={handleDownloadPDF}
+            onClick={handleBackendPdfDownload}
             className="flex-1 bg-neutral-900 hover:bg-neutral-850 text-white font-black text-xs px-5 py-3 rounded-xl transition-all inline-flex items-center justify-center space-x-1.5 cursor-pointer shadow-sm active:scale-98"
           >
             <Printer className="w-4 h-4 text-emerald-400 stroke-[2.3]" />
