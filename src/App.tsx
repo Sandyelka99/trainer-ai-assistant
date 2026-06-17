@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Member, Session, AssessmentAwal, AIProfilingResult, ProgressRecord, AIProgressAnalysis } from './types';
-import { initialSessions } from './data/mockData';
-import { generateMockAIProfiling } from './utils/aiGenerator';
 import * as memberService from './services/memberService';
 
 // Component views
@@ -203,7 +201,7 @@ export default function App() {
 
   // Database State (remote)
   const [members, setMembers] = useState<Member[]>([]);
-  const [sessions, setSessions] = useState<Session[]>(initialSessions);
+  const [sessions, setSessions] = useState<Session[]>([]);
 
   // GLOBAL_BACKEND_SESSION_LOADER
   async function loadBackendSessionsForMembers(sourceMembers = members) {
@@ -383,15 +381,9 @@ export default function App() {
 
   // Dynamic AI Profile trigger
   const handleGenerateAIProfiling = (memberId: string) => {
-    setMembers((prev) =>
-      prev.map((m) => {
-        if (m.id === memberId && m.assessment) {
-          const aiProfiling = generateMockAIProfiling(m, m.assessment);
-          return { ...m, aiProfiling };
-        }
-        return m;
-      })
-    );
+    // AI Profiling final is handled by MemberAiProfilingPanel via backend API.
+    // This legacy App-level handler only routes user back to member detail.
+    navigateTo('member-detail', { memberId });
   };
 
   // Visual manually-edited AI Profiling update
