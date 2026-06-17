@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import SessionAiSummaryPanel from './SessionAiSummaryPanel';
 import {
   createMemberSession,
   createWorkoutLog,
@@ -28,6 +29,7 @@ export default function MemberSessionPanel({ memberId }: Props) {
   const [isSavingWorkout, setIsSavingWorkout] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [dataVersion, setDataVersion] = useState(0);
 
   const [sessionForm, setSessionForm] = useState({
     date: todayInputValue(),
@@ -101,6 +103,40 @@ export default function MemberSessionPanel({ memberId }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [memberId]);
 
+  // SESSION_REFRESH_AFTER_AUTH_RESTORE
+  useEffect(() => {
+    if (!memberId) return;
+
+    const timerOne = window.setTimeout(() => {
+      loadSessions();
+    }, 300);
+
+    const timerTwo = window.setTimeout(() => {
+      loadSessions();
+    }, 1200);
+
+    function handleFocus() {
+      loadSessions();
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'visible') {
+        loadSessions();
+      }
+    }
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.clearTimeout(timerOne);
+      window.clearTimeout(timerTwo);
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [memberId]);
+
   function updateSessionForm(field: keyof typeof sessionForm, value: string) {
     setSessionForm((current) => ({ ...current, [field]: value }));
   }
@@ -133,6 +169,7 @@ export default function MemberSessionPanel({ memberId }: Props) {
       setSelectedSessionId(response.session.id);
       setSuccessMessage('Sesi berhasil dibuat.');
       await loadSessions();
+      setDataVersion((current) => current + 1);
     } catch (error: any) {
       setErrorMessage(error?.message || 'Gagal membuat sesi.');
       console.error('CREATE session failed:', error);
@@ -174,6 +211,7 @@ export default function MemberSessionPanel({ memberId }: Props) {
 
       setSuccessMessage('Workout log berhasil ditambahkan.');
       await loadSessions();
+      setDataVersion((current) => current + 1);
     } catch (error: any) {
       setErrorMessage(error?.message || 'Gagal menambahkan workout log.');
       console.error('CREATE workout failed:', error);
@@ -460,6 +498,14 @@ export default function MemberSessionPanel({ memberId }: Props) {
           </button>
         </div>
       </div>
+
+      {selectedSession && (
+        <SessionAiSummaryPanel
+          memberId={memberId}
+          sessionId={selectedSession.id}
+          dataVersion={dataVersion}
+        />
+      )}
 
       <div className="rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm">
         <h4 className="text-base font-black text-neutral-950">
