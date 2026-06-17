@@ -130,7 +130,7 @@ export default function SessionListView({
         if (statusFilter === 'semua') {
           statusMatch = true;
         } else {
-          // Keep backwards compatibility with Indonesian mock status strings
+          // Keep backwards compatibility with Indonesian status strings
           const sessionStatus = s.status;
           if (statusFilter === 'Completed') {
             statusMatch = sessionStatus === 'Completed' || (sessionStatus as any) === 'Selesai';

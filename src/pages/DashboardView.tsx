@@ -36,7 +36,7 @@ export default function DashboardView({ members, sessions, onNavigate }: Dashboa
   // 3. Laporan belum dikirim (Completed sessions where reportStatus !== 'Sent')
   const unsentReportsCount = sessions.filter(s => s.status === 'Completed' && s.reportStatus !== 'Sent').length;
 
-  // 4. Member yang perlu update progress (No progress records, or explicitly Budi and Rina from mock data)
+  // 4. Member yang perlu update progress berdasarkan catatan progress
   const membersNeedProgressUpdate = members.filter(m => {
     return !m.progressRecords || m.progressRecords.length === 0;
   });

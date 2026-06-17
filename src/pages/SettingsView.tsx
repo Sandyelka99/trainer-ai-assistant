@@ -184,7 +184,7 @@ export default function SettingsView({
       </div>
 
       {/* Simulator Actions card */}
-      {/* Mock/simulation controls removed from final UI. */}
+      {/* Simulation controls removed from final UI. */}
 
       {/* Logout/Exit app button */}
       <button
