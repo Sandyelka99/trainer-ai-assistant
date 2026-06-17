@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   ArrowLeft, 
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Member, Session, WorkoutLog } from '../types';
 import { downloadSessionReportPdf } from '../services/sessionReportService';
+import { getTrainerProfile } from '../services/trainerProfileService';
 
 interface ReportPreviewViewProps {
   session: Session;
@@ -34,6 +35,36 @@ export default function ReportPreviewView({
   onBack,
   onUpdateSession
 }: ReportPreviewViewProps) {
+  // REPORT_PREVIEW_TRAINER_PROFILE_SYNC
+  const [displayTrainer, setDisplayTrainer] = useState(trainer);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadTrainerProfile() {
+      try {
+        const response = await getTrainerProfile();
+
+        if (!isMounted || !response.profile) return;
+
+        setDisplayTrainer({
+          ...trainer,
+          name: response.profile.trainerName || trainer.name,
+          gymName: response.profile.gymName || trainer.gymName,
+          bio: response.profile.bio || trainer.bio || '',
+        });
+      } catch (error) {
+        console.error('Failed to load trainer profile for report preview:', error);
+        setDisplayTrainer(trainer);
+      }
+    }
+
+    loadTrainerProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [trainer]);
   
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -57,7 +88,7 @@ export default function ReportPreviewView({
   };
 
   const getPDFMessage = () => {
-    return `Halo ${member.nama},\n\nBerikut adalah *Laporan Sesi Latihan #${session.sesiKe}* - Fokus: *${session.fokusSesi}* bersamaku Coach ${trainer.name} di ${trainer.gymName}.\n\n*Ringkasan Sesi:* ${session.aiSummaryDetailed?.ringkasanSesi || session.aiSessionSummary || 'Sesi selesai dengan baik.'}\n*Homework:* ${session.aiSummaryDetailed?.homework || 'Pertahankan mobilitas fisik harian.'}\n\n\n👉 n.id}`;
+    return `Halo ${member.nama},\n\nBerikut adalah *Laporan Sesi Latihan #${session.sesiKe}* - Fokus: *${session.fokusSesi}* bersamaku Coach ${displayTrainer.name} di ${displayTrainer.gymName}.\n\n*Ringkasan Sesi:* ${session.aiSummaryDetailed?.ringkasanSesi || session.aiSessionSummary || 'Sesi selesai dengan baik.'}\n*Homework:* ${session.aiSummaryDetailed?.homework || 'Pertahankan mobilitas fisik harian.'}\n\n\n👉 n.id}`;
   };
 
     async function handleBackendPdfDownload() {
@@ -156,8 +187,8 @@ return (
           
           <div className="text-left sm:text-right text-xs">
             <h4 className="font-extrabold text-neutral-900 text-xs">Gimnasium Utama & Partner:</h4>
-            <p className="text-neutral-700 font-semibold">{trainer.gymName}</p>
-            <p className="text-neutral-450 font-mono text-[10px] mt-0.5">Trainer: {trainer.name}</p>
+            <p className="text-neutral-700 font-semibold">{displayTrainer.gymName}</p>
+            <p className="text-neutral-450 font-mono text-[10px] mt-0.5">Trainer: {displayTrainer.name}</p>
           </div>
         </div>
 
@@ -356,7 +387,7 @@ return (
             {/* Trainer Signature sign-off */}
             <div className="pt-4 flex justify-between items-center text-xs border-t border-neutral-200 text-neutral-600">
               <div>
-                <p className="font-extrabold text-neutral-900 leading-tight">{trainer.name || 'Trainer'}</p>
+                <p className="font-extrabold text-neutral-900 leading-tight">{displayTrainer.name || 'Trainer'}</p>
                 <p className="text-[10px] text-neutral-400">Personal Trainer Penanggung Jawab</p>
               </div>
               <div className="text-center font-bold text-neutral-900 border-t border-neutral-900 pt-2 w-32 shrink-0">

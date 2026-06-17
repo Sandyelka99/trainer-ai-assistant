@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   LayoutDashboard, 
   Users, 
@@ -9,6 +9,7 @@ import {
   Dumbbell,
   FileText
 } from 'lucide-react';
+import { getTrainerProfile } from '../services/trainerProfileService';
 
 interface LayoutShellProps {
   children: React.ReactNode;
@@ -25,6 +26,34 @@ export default function LayoutShell({
   trainer,
   onLogout 
 }: LayoutShellProps) {
+  // LAYOUT_TRAINER_PROFILE_SYNC
+  const [displayTrainer, setDisplayTrainer] = useState(trainer);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadTrainerProfile() {
+      try {
+        const response = await getTrainerProfile();
+
+        if (!isMounted || !response.profile) return;
+
+        setDisplayTrainer({
+          name: response.profile.trainerName || trainer.name,
+          gymName: response.profile.gymName || trainer.gymName,
+        });
+      } catch (error) {
+        console.error('Failed to load trainer profile for layout:', error);
+        setDisplayTrainer(trainer);
+      }
+    }
+
+    loadTrainerProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [trainer]);
   
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -56,8 +85,8 @@ export default function LayoutShell({
             <UserRound className="w-5 h-5" />
           </div>
           <div className="overflow-hidden">
-            <div className="text-sm font-semibold truncate text-neutral-200">{trainer.name}</div>
-            <div className="text-xs text-neutral-400 truncate font-mono">{trainer.gymName}</div>
+            <div className="text-sm font-semibold truncate text-neutral-200">{displayTrainer.name}</div>
+            <div className="text-xs text-neutral-400 truncate font-mono">{displayTrainer.gymName}</div>
           </div>
         </div>
 
@@ -116,8 +145,8 @@ export default function LayoutShell({
           
           <div className="flex items-center space-x-3 text-xs">
             <div className="text-right">
-              <div className="font-semibold text-neutral-200 truncate max-w-[120px]">{trainer.name}</div>
-              <div className="text-[10px] text-neutral-400 font-mono">{trainer.gymName}</div>
+              <div className="font-semibold text-neutral-200 truncate max-w-[120px]">{displayTrainer.name}</div>
+              <div className="text-[10px] text-neutral-400 font-mono">{displayTrainer.gymName}</div>
             </div>
             <button 
               id="mobile-header-logout"
