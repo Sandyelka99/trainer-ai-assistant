@@ -3,6 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const authRoutes = require('./routes/authRoutes');
 const memberRoutes = require('./routes/memberRoutes');
+const trainerProfileRoutes = require('./routes/trainerProfileRoutes');
 const aiProfilingRoutes = require('./routes/aiProfilingRoutes');
 const sessionRoutes = require('./routes/sessionRoutes');
 const { FRONTEND_URL } = require('./config/env');
@@ -16,6 +17,7 @@ app.use(cors({ origin: FRONTEND_URL }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/members', memberRoutes);
+app.use('/api/trainer/profile', trainerProfileRoutes);
 app.use('/api/members', aiProfilingRoutes);
 app.use('/api/members', sessionRoutes);
 

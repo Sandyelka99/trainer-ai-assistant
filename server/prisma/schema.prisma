@@ -17,6 +17,7 @@ model User {
   members      Member[]
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  trainerProfile TrainerProfile?
 }
 
 model Member {
@@ -158,4 +159,19 @@ model SessionReport {
 
   @@index([memberId])
   @@map("session_reports")
+}
+
+
+model TrainerProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  trainerName String
+  gymName     String
+  bio         String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("trainer_profiles")
 }
