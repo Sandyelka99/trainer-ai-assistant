@@ -8,6 +8,10 @@ interface LoginViewProps {
 }
 
 export default function LoginView({ onLogin }: LoginViewProps) {
+
+  const showDemoCredentials =
+    import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === 'true';
+
   const [username, setUsername] = useState('trainer');
   const [password, setPassword] = useState('password123');
   const [error, setError] = useState('');
@@ -71,10 +75,10 @@ export default function LoginView({ onLogin }: LoginViewProps) {
           </div>
           <div>
             <h1 className="text-2xl font-black tracking-tight text-white uppercase">Trainer AI</h1>
-            <span className="text-[10px] text-neutral-400 font-mono tracking-widest font-bold">PERSONAL ASSISTANT PRO</span>
+            <span className="text-[10px] text-neutral-400 font-mono tracking-widest font-bold">PERSONAL TRAINER ASSISTANT</span>
           </div>
           <p className="text-xs text-neutral-400 pt-1 leading-relaxed max-w-xs">
-            Aplikasi pencatatan latihan fungsional, biomechanical assessment, dan diagnosis program latihan fungsional.
+            Platform pencatatan latihan, asesmen biomekanik, dan analisis progres member berbasis AI.
           </p>
         </div>
 
@@ -116,7 +120,7 @@ export default function LoginView({ onLogin }: LoginViewProps) {
 
           <div className="text-center pt-1 pb-1">
             <span className="text-[11px] text-neutral-400 leading-normal block">
-              Masuk menggunakan username yang diberikan admin
+              Masuk menggunakan akun trainer yang diberikan admin
             </span>
           </div>
 
@@ -138,16 +142,18 @@ export default function LoginView({ onLogin }: LoginViewProps) {
         </form>
 
         {/* Demo credentials tip */}
+        {showDemoCredentials && (
         <div className="bg-neutral-950 p-3 rounded-xl border border-neutral-800 text-center text-[10px]">
-          <span className="text-neutral-500 font-mono">Demo Akun Default:</span>
+          <span className="text-neutral-500 font-mono">Demo Local:</span>
           <span className="block text-emerald-400 font-bold font-mono mt-0.5">username: trainer • password: password123</span>
         </div>
+        )}
 
       </motion.div>
 
       {/* Footer Branding credits */}
       <span className="text-[10px] text-neutral-600 mt-6 font-mono text-center select-none leading-relaxed">
-        Sistem Hibrida Trainer AI Pro v2.5 • Keamanan data dilindungi harian
+        Trainer AI Assistant Pro • Sistem pencatatan latihan dan analisis progres
       </span>
       
     </div>
