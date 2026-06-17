@@ -17,6 +17,76 @@ import SessionDetailView from './pages/SessionDetailView';
 import ReportPreviewView from './pages/ReportPreviewView';
 import ReportListView from './pages/ReportListView';
 import SettingsView from './pages/SettingsView';
+import { listMemberSessions } from './services/sessionService';
+
+// BACKEND_SESSION_MAPPING_HELPERS
+function normalizeBackendSessionStatus(status: string | undefined) {
+  const normalized = String(status || '').toLowerCase();
+
+  if (normalized === 'completed') return 'Completed';
+  if (normalized === 'cancelled') return 'Cancelled';
+  if (normalized === 'no_show' || normalized === 'no show') return 'No Show';
+
+  return 'Planned';
+}
+
+function toDateOnly(value: string | undefined) {
+  if (!value) return new Date().toISOString().slice(0, 10);
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return String(value).slice(0, 10);
+  }
+
+  return date.toISOString().slice(0, 10);
+}
+
+function mapBackendWorkoutLogToFrontend(workout: any) {
+  return {
+    id: workout.id,
+    exerciseName: workout.exerciseName,
+    namaLatihan: workout.exerciseName,
+    category: workout.category,
+    kategori: workout.category,
+    sets: workout.sets,
+    reps: workout.reps,
+    load: workout.load,
+    beban: workout.load,
+    loadUnit: workout.loadUnit,
+    satuanBeban: workout.loadUnit,
+    duration: workout.duration,
+    durasi: workout.duration,
+    rpe: workout.rpe,
+    techniqueNotes: workout.techniqueNotes,
+    catatanTeknik: workout.techniqueNotes,
+    order: workout.order,
+    createdAt: workout.createdAt,
+    updatedAt: workout.updatedAt,
+  };
+}
+
+function mapBackendSessionToFrontend(session: any) {
+  return {
+    id: session.id,
+    memberId: session.memberId,
+    tanggalSesi: toDateOnly(session.date),
+    sesiKe: session.sessionNumber || 0,
+    durasi: session.durationMinutes || 0,
+    fokusSesi: session.focus || '',
+    status: normalizeBackendSessionStatus(session.status),
+    energiMember: session.energyLevel || 0,
+    performa: session.performanceLevel || 0,
+    keluhanNyeri: session.painLevel || 'Tidak ada',
+    areaNyeri: session.painArea || '',
+    catatanTrainer: session.trainerNotes || '',
+    workoutLogs: Array.isArray(session.workoutLogs)
+      ? session.workoutLogs.map(mapBackendWorkoutLogToFrontend)
+      : [],
+    reportStatus: 'Draft',
+    backendSession: session,
+  };
+}
 
 interface NavState {
   view: string;
@@ -35,6 +105,49 @@ export default function App() {
   // Database State (remote)
   const [members, setMembers] = useState<Member[]>([]);
   const [sessions, setSessions] = useState<Session[]>(initialSessions);
+
+  // GLOBAL_BACKEND_SESSION_LOADER
+  async function loadBackendSessionsForMembers(sourceMembers = members) {
+    if (!Array.isArray(sourceMembers) || sourceMembers.length === 0) {
+      setSessions([]);
+      return;
+    }
+
+    try {
+      const results = await Promise.all(
+        sourceMembers.map(async (member: any) => {
+          try {
+            const response = await listMemberSessions(member.id);
+            return response.sessions || [];
+          } catch (error) {
+            console.error('Failed to load sessions for member:', member.id, error);
+            return [];
+          }
+        })
+      );
+
+      const mappedSessions = results
+        .flat()
+        .map(mapBackendSessionToFrontend)
+        .sort((a: any, b: any) => {
+          const dateA = new Date(a.tanggalSesi).getTime();
+          const dateB = new Date(b.tanggalSesi).getTime();
+          return dateB - dateA;
+        });
+
+      setSessions(mappedSessions as any);
+    } catch (error) {
+      console.error('Failed to load backend sessions:', error);
+    }
+  }
+
+  useEffect(() => {
+    if (members.length > 0) {
+      loadBackendSessionsForMembers(members);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [members.length]);
+
 
   // Routing State
   const [activeView, setActiveView] = useState<string>('dashboard');
