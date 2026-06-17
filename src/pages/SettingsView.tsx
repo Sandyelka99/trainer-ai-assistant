@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { 
   Settings, 
@@ -10,10 +10,11 @@ import {
   FileText,
   Dumbbell
 } from 'lucide-react';
+import { getTrainerProfile, updateTrainerProfile } from '../services/trainerProfileService';
 
 interface SettingsViewProps {
   trainer: { name: string; gymName: string; bio: string };
-  onUpdateTrainer: (trainer: { name: string; gymName: string; bio: string }) => void;
+  onUpdateTrainer: (trainer: { name: string; gymName: string; bio: string }) => void | Promise<void>;
   onResetData: () => void;
   onClearAllData: () => void;
   onLogout: () => void;
@@ -31,12 +32,83 @@ export default function SettingsView({
   const [gymName, setGymName] = useState(trainer.gymName);
   const [bio, setBio] = useState(trainer.bio);
   const [isSaved, setIsSaved] = useState(false);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [profileError, setProfileError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+
+  // SETTINGS_LOAD_BACKEND_TRAINER_PROFILE
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadTrainerProfile() {
+      setIsLoadingProfile(true);
+      setProfileError('');
+
+      try {
+        const response = await getTrainerProfile();
+
+        if (!isMounted || !response.profile) return;
+
+        const nextTrainer = {
+          name: response.profile.trainerName || response.profile.name || trainer.name,
+          gymName: response.profile.gymName || trainer.gymName,
+          bio: response.profile.bio || '',
+        };
+
+        setName(nextTrainer.name);
+        setGymName(nextTrainer.gymName);
+        setBio(nextTrainer.bio);
+        onUpdateTrainer(nextTrainer);
+      } catch (error: any) {
+        setProfileError(error?.message || 'Gagal mengambil profil trainer dari backend.');
+        console.error('Failed to load trainer profile:', error);
+      } finally {
+        if (isMounted) {
+          setIsLoadingProfile(false);
+        }
+      }
+    }
+
+    loadTrainerProfile();
+
+    return () => {
+      isMounted = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdateTrainer({ name, gymName, bio });
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 2000); // 2s save alert
+    setIsSavingProfile(true);
+    setProfileError('');
+
+    try {
+      const response = await updateTrainerProfile({
+        trainerName: name,
+        gymName,
+        bio,
+      });
+
+      const nextTrainer = {
+        name: response.profile?.trainerName || name,
+        gymName: response.profile?.gymName || gymName,
+        bio: response.profile?.bio || bio,
+      };
+
+      setName(nextTrainer.name);
+      setGymName(nextTrainer.gymName);
+      setBio(nextTrainer.bio);
+      onUpdateTrainer(nextTrainer);
+
+      setIsSaved(true);
+      setTimeout(() => setIsSaved(false), 2000);
+    } catch (error: any) {
+      setProfileError(error?.message || 'Gagal menyimpan profil trainer ke backend.');
+      console.error('Failed to save trainer profile:', error);
+    } finally {
+      setIsSavingProfile(false);
+    } // 2s save alert
   };
 
   return (
