@@ -15,16 +15,12 @@ import { getTrainerProfile, updateTrainerProfile } from '../services/trainerProf
 interface SettingsViewProps {
   trainer: { name: string; gymName: string; bio: string };
   onUpdateTrainer: (trainer: { name: string; gymName: string; bio: string }) => void | Promise<void>;
-  onResetData: () => void;
-  onClearAllData: () => void;
   onLogout: () => void;
 }
 
 export default function SettingsView({ 
   trainer, 
   onUpdateTrainer, 
-  onResetData, 
-  onClearAllData,
   onLogout
 }: SettingsViewProps) {
   

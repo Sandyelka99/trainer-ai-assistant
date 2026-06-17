@@ -18,6 +18,47 @@ import ReportPreviewView from './pages/ReportPreviewView';
 import ReportListView from './pages/ReportListView';
 import SettingsView from './pages/SettingsView';
 import { listMemberSessions } from './services/sessionService';
+import { getTrainerProfile, updateTrainerProfile } from './services/trainerProfileService';
+// BACKEND_TRAINER_PROFILE_MAPPER
+function mapBackendTrainerProfile(profile: any, fallback: any) {
+  if (!profile) {
+    return fallback;
+  }
+
+  return {
+    ...fallback,
+    name: profile.trainerName || profile.name || fallback.name,
+    gymName: profile.gymName || fallback.gymName,
+    bio: profile.bio ?? fallback.bio ?? '',
+  };
+}
+const TRAINER_PROFILE_STORAGE_KEY = 'trainer-ai-profile';
+
+function loadStoredTrainerProfile<T extends Record<string, unknown>>(fallback: T): T {
+  try {
+    const raw = localStorage.getItem(TRAINER_PROFILE_STORAGE_KEY);
+
+    if (!raw) {
+      return fallback;
+    }
+
+    return {
+      ...fallback,
+      ...JSON.parse(raw),
+    } as T;
+  } catch (error) {
+    console.error('Failed to load trainer profile:', error);
+    return fallback;
+  }
+}
+
+function saveStoredTrainerProfile(profile: unknown) {
+  try {
+    localStorage.setItem(TRAINER_PROFILE_STORAGE_KEY, JSON.stringify(profile));
+  } catch (error) {
+    console.error('Failed to save trainer profile:', error);
+  }
+}
 
 // BACKEND_SESSION_MAPPING_HELPERS
 function normalizeBackendSessionStatus(status: string | undefined) {
@@ -96,11 +137,69 @@ interface NavState {
 export default function App() {
   // Login State
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [trainer, setTrainer] = useState({
+  const [trainer, setTrainer] = useState(() => loadStoredTrainerProfile({
     name: 'Coach Adrian Wijaya',
     gymName: 'Gold Standard Gym & Athletics',
     bio: 'Certified Strength & Conditioning Specialist (CSCS) & Sports Biomechanics Specialist.'
-  });
+  }));
+
+  // BACKEND_TRAINER_PROFILE_SYNC
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadTrainerProfileFromBackend() {
+      try {
+        const response = await getTrainerProfile();
+
+        if (!isMounted) {
+          return;
+        }
+
+        if (response.profile) {
+          setTrainer((currentTrainer) =>
+            mapBackendTrainerProfile(response.profile, currentTrainer)
+          );
+        }
+      } catch (error) {
+        console.error('Failed to load trainer profile from backend:', error);
+      }
+    }
+
+    loadTrainerProfileFromBackend();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  async function handleUpdateTrainerProfile(nextTrainer: typeof trainer) {
+    const optimisticTrainer = {
+      ...trainer,
+      ...nextTrainer,
+    };
+
+    setTrainer(optimisticTrainer);
+
+    try {
+      const response = await updateTrainerProfile({
+        trainerName: optimisticTrainer.name,
+        gymName: optimisticTrainer.gymName,
+        bio: optimisticTrainer.bio || '',
+      });
+
+      if (response.profile) {
+        setTrainer((currentTrainer) =>
+          mapBackendTrainerProfile(response.profile, currentTrainer)
+        );
+      }
+    } catch (error) {
+      console.error('Failed to update trainer profile to backend:', error);
+    }
+  }
+
+
+  
+
 
   // Database State (remote)
   const [members, setMembers] = useState<Member[]>([]);
@@ -367,17 +466,9 @@ export default function App() {
   };
 
   // Simulation Controls (Reset / Clear database for testing empty states)
-  const handleResetSimulator = () => {
-    setMembers(initialMembers);
-    setSessions(initialSessions);
-    navigateTo('dashboard');
-  };
 
-  const handleClearAllSimulator = () => {
-    setMembers([]);
-    setSessions([]);
-    navigateTo('dashboard');
-  };
+
+
 
   // Main login screening routing
   if (!isLoggedIn) {
@@ -534,9 +625,7 @@ export default function App() {
         return (
           <SettingsView
             trainer={trainer}
-            onUpdateTrainer={setTrainer}
-            onResetData={handleResetSimulator}
-            onClearAllData={handleClearAllSimulator}
+            onUpdateTrainer={handleUpdateTrainerProfile}
             onLogout={handleLogout}
           />
         );
