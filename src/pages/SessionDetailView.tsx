@@ -25,7 +25,7 @@ import {
   PlusCircle
 } from 'lucide-react';
 import { Member, Session, WorkoutLog, DetailedAISummary } from '../types';
-import { sampleExercises } from '../data/mockData';
+import { sampleExercises } from '../data/exercisePresets';
 
 interface SessionDetailViewProps {
   session: Session;
