@@ -26,7 +26,6 @@ import {
 } from 'lucide-react';
 import { Member, Session, WorkoutLog, DetailedAISummary } from '../types';
 import { sampleExercises } from '../data/mockData';
-import { generateMockSessionSummary } from '../utils/aiGenerator';
 
 interface SessionDetailViewProps {
   session: Session;
@@ -857,7 +856,7 @@ export default function SessionDetailView({
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
               <div className="flex items-center space-x-2">
                 <Sparkles className="w-5 h-5 text-emerald-600 animate-pulse" />
-                <h4 className="font-extrabold text-neutral-900 text-sm">Rangkuman Sesi Latihan AI (AI Session Summary)</h4>
+                <h4 className="font-extrabold text-neutral-900 text-sm">Rangkuman Sesi Latihan AI Backend</h4>
               </div>
               {session.aiSummaryDetailed && !isEditingSummary && (
                 <div className="flex gap-2">
@@ -874,7 +873,15 @@ export default function SessionDetailView({
                   <button
                     onClick={() => {
                       if (confirm('Reset ulang data ulasan summary kembali ke draf AI bawaan?')) {
-                        const backup = generateMockSessionSummary(session, member);
+                        const backup = {
+      ringkasanSesi: 'AI Session Summary final dibuat dari backend. Gunakan panel AI Session Summary pada tab Sesi atau tombol Lihat Preview Laporan.',
+      evaluasiPerforma: '',
+      catatanTeknik: '',
+      catatanPerhatian: '',
+      rekomendasiSesi: '',
+      homework: '',
+      catatanTrainer: '',
+    };
                         onUpdateSession({
                           ...session,
                           aiSummaryDetailed: backup,
@@ -921,7 +928,15 @@ export default function SessionDetailView({
                   onClick={() => {
                     setIsGeneratingSummary(true);
                     setTimeout(() => {
-                      const generated = generateMockSessionSummary(session, member);
+                      const generated = {
+      ringkasanSesi: 'AI Session Summary final dibuat dari backend. Gunakan panel AI Session Summary pada tab Sesi atau tombol Lihat Preview Laporan.',
+      evaluasiPerforma: '',
+      catatanTeknik: '',
+      catatanPerhatian: '',
+      rekomendasiSesi: '',
+      homework: '',
+      catatanTrainer: '',
+    };
                       onUpdateSession({
                         ...session,
                         aiSummaryDetailed: generated,
@@ -935,7 +950,7 @@ export default function SessionDetailView({
                   className="bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-black text-xs px-5 py-3 rounded-xl transition-all inline-flex items-center space-x-1.5 shadow-md active:scale-98 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>Generate AI Session Summary</span>
+                  <span>Gunakan AI Summary Backend</span>
                 </button>
               </div>
             ) : isEditingSummary && summaryEditForm ? (
@@ -1315,7 +1330,7 @@ export default function SessionDetailView({
               <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
                 {/* EXACT REQUIRED TEXT */}
                 <p className="text-sm text-neutral-250 leading-relaxed font-semibold italic">
-                  &ldquo;AI Session Summary akan dibuat pada tahap berikutnya.&rdquo;
+                  &ldquo;AI Session Summary final tersedia melalui backend pada tab Sesi dan halaman Preview Laporan.&rdquo;
                 </p>
               </div>
 
