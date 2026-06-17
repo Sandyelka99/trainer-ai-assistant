@@ -57,7 +57,7 @@ export default function ReportPreviewView({
   };
 
   const getWhatsAppMessage = () => {
-    return `Halo ${member.nama},\n\nBerikut adalah *Laporan Sesi Latihan #${session.sesiKe}* - Fokus: *${session.fokusSesi}* bersamaku Coach ${trainer.name} di ${trainer.gymName}.\n\n*Ringkasan Sesi:* ${session.aiSummaryDetailed?.ringkasanSesi || session.aiSessionSummary || 'Sesi selesai dengan baik.'}\n*Homework:* ${session.aiSummaryDetailed?.homework || 'Pertahankan mobilitas fisik harian.'}\n\nUlas preview lengkap PDF kamu di sini:\n👉 https://trainer-ai.studio/report-download/${session.id}`;
+    return `Halo ${member.nama},\n\nBerikut adalah *Laporan Sesi Latihan #${session.sesiKe}* - Fokus: *${session.fokusSesi}* bersamaku Coach ${trainer.name} di ${trainer.gymName}.\n\n*Ringkasan Sesi:* ${session.aiSummaryDetailed?.ringkasanSesi || session.aiSessionSummary || 'Sesi selesai dengan baik.'}\n*Homework:* ${session.aiSummaryDetailed?.homework || 'Pertahankan mobilitas fisik harian.'}\n\n\n👉 n.id}`;
   };
 
     async function handleBackendPdfDownload() {
@@ -384,7 +384,7 @@ return (
       <div className="bg-neutral-50 rounded-3xl border border-neutral-200 p-5 md:p-6 shadow-xs space-y-4 print:hidden">
         <div className="flex items-center space-x-2 pb-1 border-b">
           <Smartphone className="w-5 h-5 text-emerald-600" />
-          <h4 className="font-extrabold text-neutral-900 text-sm">Preview Clipboard & Pesan WhatsApp</h4>
+          <h4 className="font-extrabold text-neutral-900 text-sm">Download Laporan PDF</h4>
         </div>
         <p className="text-xs text-neutral-500">
           Sistem menyusun draft teks siap kirim ke nomor WhatsApp klien. Ketuk &ldquo;Bagikan WA&rdquo; untuk mengubah status laporan sesi menjadi **Sent (Terkirim)** dan menyalin draf.
@@ -394,28 +394,17 @@ return (
         <div className="bg-emerald-100/40 p-4.5 rounded-2xl border border-emerald-200/50 space-y-3 max-w-xl">
           <div className="flex gap-2">
             <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-1">WA</span>
-            <div className="bg-white p-3 rounded-2xl rounded-tl-none border shadow-3xs text-xs space-y-1 relative max-w-md text-neutral-850">
-              <span className="absolute left-[-6px] top-0 border-white border-8 border-t-white border-r-white border-b-transparent border-l-transparent"></span>
-              <p className="text-[10px] text-emerald-600 font-extrabold uppercase font-mono leading-none mb-1">DRAFT PESAN COACH</p>
-              <pre className="font-sans whitespace-pre-wrap leading-relaxed text-neutral-750 font-medium">
-                {getWhatsAppMessage()}
-              </pre>
-              <div className="text-right text-[9px] text-neutral-400 font-mono mt-1 pt-1 border-t">
-                {new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} ✓✓
-              </div>
-            </div>
+          <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-5 text-center">
+            <p className="text-sm font-semibold text-neutral-600">
+              Laporan PDF siap diunduh. Gunakan tombol di bawah untuk menyimpan file.
+            </p>
+          </div>
           </div>
         </div>
 
         {/* Sharing dummy buttons */}
         <div className="flex flex-col sm:flex-row gap-2 pt-1">
-          <button
-            onClick={handleShareWhatsApp}
-            className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-neutral-950 font-black text-xs px-5 py-3 rounded-xl transition-all inline-flex items-center justify-center space-x-1.5 cursor-pointer shadow-sm active:scale-98"
-          >
-            <Share2 className="w-4 h-4 text-neutral-950 stroke-[2.3]" />
-            <span>Kirim & Bagikan WA</span>
-          </button>
+
           
           <button
             onClick={handleBackendPdfDownload}
