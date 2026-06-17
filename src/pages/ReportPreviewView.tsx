@@ -157,7 +157,7 @@ return (
           <div className="text-left sm:text-right text-xs">
             <h4 className="font-extrabold text-neutral-900 text-xs">Gimnasium Utama & Partner:</h4>
             <p className="text-neutral-700 font-semibold">{trainer.gymName}</p>
-            <p className="text-neutral-450 font-mono text-[10px] mt-0.5">Trainer: Coach {trainer.name}</p>
+            <p className="text-neutral-450 font-mono text-[10px] mt-0.5">Trainer: {trainer.name}</p>
           </div>
         </div>
 

@@ -2347,7 +2347,7 @@ export default function MemberDetailView({
                   <p>Certified Trainer AI Platform.</p>
                 </div>
                 <div className="text-center font-bold text-neutral-900 border-t border-neutral-900 pt-3 w-40">
-                  Coach Adrian Wijaya
+                  Personal Trainer
                 </div>
               </div>
 
