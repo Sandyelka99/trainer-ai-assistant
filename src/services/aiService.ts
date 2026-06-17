@@ -1,3 +1,11 @@
+/**
+ * @deprecated Legacy local AI mock service.
+ *
+ * Do not import this service in production UI flows.
+ * Final AI Profiling and AI Session Summary use backend APIs.
+ * AI Progress remains local simulation until Backend AI Progress Analysis is implemented.
+ */
+
 import { Member, AssessmentAwal, AIProfilingResult, Session, DetailedAISummary, AIProgressAnalysis } from '../types';
 import { generateMockAIProfiling, generateMockSessionSummary, generateMockAIProgressAnalysis } from '../utils/aiGenerator';
 
