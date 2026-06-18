@@ -115,7 +115,7 @@ export default function SettingsView({
     >
       <div>
         <h2 className="text-2.5xl font-extrabold tracking-tight text-neutral-900">Pengaturan</h2>
-        <p className="text-xs text-neutral-500">Edit profil kepelatihan gym Anda atau reset simulasi database lokal.</p>
+        <p className="text-xs text-neutral-500">Edit profil kepelatihan gym Anda dan kelola informasi akun trainer.</p>
       </div>
 
       {/* Profile Form card */}
