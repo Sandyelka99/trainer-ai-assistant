@@ -298,10 +298,10 @@ export default function ReportListView({ sessions, members, onNavigate }: Report
                       {hasAI ? (
                         <>
                           <Sparkles className="w-3 h-3 text-emerald-600 mr-1" />
-                          Premium AI Ready
+                          Ulasan AI Siap
                         </>
                       ) : (
-                        "No AI summary yet"
+                        "Belum ada ulasan AI"
                       )}
                     </span>
                     <span className="text-emerald-700 font-bold flex items-center text-[11px]">

@@ -189,9 +189,9 @@ export default function MemberListView({ members, onNavigate }: MemberListViewPr
                 className="w-full bg-neutral-50 border border-neutral-200 text-neutral-800 text-sm py-2 px-3 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:outline-hidden font-medium"
               >
                 <option value="semua">Semua Status</option>
-                <option value="Aktif">Aktif Only</option>
-                <option value="Nonaktif">Nonaktif Only</option>
-                <option value="Trial">Trial Only</option>
+                <option value="Aktif">Hanya Aktif</option>
+                <option value="Nonaktif">Hanya Nonaktif</option>
+                <option value="Trial">Hanya Trial</option>
               </select>
             </div>
 

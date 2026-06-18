@@ -42,7 +42,7 @@ export default function DashboardView({ members, sessions, onNavigate }: Dashboa
   });
   const needsProgressUpdateCount = membersNeedProgressUpdate.length;
 
-  // 5. Member dengan status Needs Attention (High risk flag, or explicit mention, or mild injury like Andi)
+  // 5. Member dengan status perlu perhatian (High risk flag, or explicit mention, or mild injury like Andi)
   const needsAttentionMembers = members.filter(m => {
     return m.aiProfiling?.riskFlag === 'High' || m.aiProgressAnalysis?.status === 'Needs Attention' || m.id === 'm-1'; // Andi has lutut kanan issue
   });
@@ -148,7 +148,7 @@ export default function DashboardView({ members, sessions, onNavigate }: Dashboa
             </div>
             <p className="text-2.5xl font-black text-neutral-950 leading-none">{needsAttentionCount}</p>
           </div>
-          <p className="text-[11px] text-neutral-500 font-bold mt-2 truncate">Needs Attention</p>
+          <p className="text-[11px] text-neutral-500 font-bold mt-2 truncate">Perlu Perhatian</p>
         </div>
       </section>
 
@@ -263,7 +263,7 @@ export default function DashboardView({ members, sessions, onNavigate }: Dashboa
           <div className="bg-rose-50 border border-rose-100 rounded-3xl p-5 md:p-6 shadow-xs flex flex-col space-y-3">
             <div className="flex items-center space-x-2 text-rose-900">
               <AlertTriangle className="w-5.5 h-5.5 text-rose-650 shrink-0" />
-              <h3 className="font-extrabold text-sm uppercase tracking-wider">Antrean Pantau (Needs Attention)</h3>
+              <h3 className="font-extrabold text-sm uppercase tracking-wider">Antrean Pantau (Perlu Perhatian)</h3>
             </div>
             
             <div className="divide-y divide-rose-200/50">
