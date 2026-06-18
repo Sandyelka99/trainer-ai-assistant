@@ -856,7 +856,7 @@ export default function SessionDetailView({
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
               <div className="flex items-center space-x-2">
                 <Sparkles className="w-5 h-5 text-emerald-600 animate-pulse" />
-                <h4 className="font-extrabold text-neutral-900 text-sm">Rangkuman Sesi Latihan AI Backend</h4>
+                <h4 className="font-extrabold text-neutral-900 text-sm">Rangkuman Sesi Latihan AI</h4>
               </div>
               {session.aiSummaryDetailed && !isEditingSummary && (
                 <div className="flex gap-2">
@@ -874,7 +874,7 @@ export default function SessionDetailView({
                     onClick={() => {
                       if (confirm('Reset ulang data ulasan summary kembali ke draf AI bawaan?')) {
                         const backup = {
-      ringkasanSesi: 'AI Session Summary final dibuat dari backend. Gunakan panel AI Session Summary pada tab Sesi atau tombol Lihat Preview Laporan.',
+      ringkasanSesi: 'AI Session Summary final dibuat dan disimpan di sistem. Gunakan panel AI Session Summary pada tab Sesi atau tombol Preview PDF Sesi.',
       evaluasiPerforma: '',
       catatanTeknik: '',
       catatanPerhatian: '',
@@ -893,7 +893,7 @@ export default function SessionDetailView({
                     }}
                     className="text-xs bg-neutral-100 hover:bg-neutral-200 text-neutral-600 font-bold px-3 py-1.5 rounded-lg cursor-pointer"
                   >
-                    Reset Simulasi AI
+                    Reset Rangkuman AI
                   </button>
                 </div>
               )}
@@ -929,7 +929,7 @@ export default function SessionDetailView({
                     setIsGeneratingSummary(true);
                     setTimeout(() => {
                       const generated = {
-      ringkasanSesi: 'AI Session Summary final dibuat dari backend. Gunakan panel AI Session Summary pada tab Sesi atau tombol Lihat Preview Laporan.',
+      ringkasanSesi: 'AI Session Summary final dibuat dan disimpan di sistem. Gunakan panel AI Session Summary pada tab Sesi atau tombol Preview PDF Sesi.',
       evaluasiPerforma: '',
       catatanTeknik: '',
       catatanPerhatian: '',
@@ -950,7 +950,7 @@ export default function SessionDetailView({
                   className="bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-black text-xs px-5 py-3 rounded-xl transition-all inline-flex items-center space-x-1.5 shadow-md active:scale-98 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>Gunakan AI Summary Backend</span>
+                  <span>Generate AI Summary</span>
                 </button>
               </div>
             ) : isEditingSummary && summaryEditForm ? (
