@@ -10,10 +10,10 @@ interface LoginViewProps {
 export default function LoginView({ onLogin }: LoginViewProps) {
 
   const showDemoCredentials =
-    import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === 'true';
+    import.meta.env.DEV && import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === 'true';
 
-  const [username, setUsername] = useState('trainer');
-  const [password, setPassword] = useState('password123');
+  const [username, setUsername] = useState(showDemoCredentials ? 'trainer' : '');
+  const [password, setPassword] = useState(showDemoCredentials ? 'password123' : '');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
