@@ -69,17 +69,15 @@ export default function LayoutShell({
       {/* Side Navigation - DESKTOP ONLY */}
       <aside className="hidden md:flex md:w-64 bg-neutral-900 text-white flex-col shrink-0 border-r border-neutral-800 shadow-xl">
         {/* Brand Header */}
-        <div className="p-6 border-b border-neutral-800 flex items-center space-x-3">
-          <div className="bg-emerald-500 p-2 rounded-xl text-neutral-950 flex items-center justify-center">
-            <Dumbbell className="w-6 h-6 stroke-[2.5]" />
+          <div className="pb-6 border-b border-neutral-800 flex items-center justify-center">
+            <img
+              src="/branding/UkhtiFitDashboard.png"
+              alt="UkhtiFit"
+              className="h-14 w-auto max-w-[190px] object-contain"
+            />
           </div>
-          <div>
-            <h1 className="font-bold text-lg tracking-tight leading-none text-white">Trainer AI</h1>
-            <span className="text-xs text-neutral-400 font-mono">ASSISTANT PRO</span>
-          </div>
-        </div>
 
-        {/* Trainer Profile Snippet */}
+          {/* Trainer Profile Snippet */}
         <div className="p-4 mx-3 my-4 bg-neutral-800/40 border border-neutral-800 rounded-xl flex items-center space-x-3">
           <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
             <UserRound className="w-5 h-5" />

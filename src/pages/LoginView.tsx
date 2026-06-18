@@ -91,6 +91,14 @@ export default function LoginView({ onLogin }: LoginViewProps) {
         )}
 
         {/* Forms elements */}
+        <div className="flex justify-center mb-6">
+          <img
+            src="/branding/UkhtiFitLogin.png"
+            alt="UkhtiFit"
+            className="h-24 w-auto object-contain drop-shadow-[0_16px_32px_rgba(16,185,129,0.18)]"
+          />
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1.5 font-mono">Username</label>

@@ -1,4 +1,6 @@
 const PDFDocument = require('pdfkit');
+const path = require('path');
+const fs = require('fs');
 const prisma = require('../lib/prisma');
 
 function createHttpError(message, statusCode = 400) {
@@ -156,8 +158,23 @@ function generatePdfBuffer({ member, session, report, trainerProfile }) {
     const gymName = trainerProfile?.gymName || '-';
     const trainerBio = trainerProfile?.bio || '';
 
-    doc.font('Helvetica-Bold').fontSize(18).fillColor('#111111').text('Trainer AI Assistant');
-    doc.font('Helvetica').fontSize(10).fillColor('#666666').text('Laporan Sesi Latihan Personal Trainer');
+  const logoPath = path.resolve(__dirname, '../../public/branding/UkhtiFitReport.png');
+
+  if (fs.existsSync(logoPath)) {
+    try {
+      doc.image(logoPath, 48, 42, { width: 130 });
+      doc.moveDown(3.4);
+    } catch (error) {
+      doc.font('Helvetica-Bold').fontSize(18).fillColor('#111111').text('UkhtiFit');
+      doc.moveDown(0.4);
+    }
+  } else {
+    doc.font('Helvetica-Bold').fontSize(18).fillColor('#111111').text('UkhtiFit');
+    doc.moveDown(0.4);
+  }
+
+  doc.font('Helvetica-Bold').fontSize(18).fillColor('#111111').text('Laporan Sesi Latihan');
+  doc.font('Helvetica').fontSize(10).fillColor('#666666').text('UkhtiFit • Personal Trainer Muslimah');
     doc.moveDown(0.8);
 
     doc.roundedRect(48, doc.y, 500, 72, 10).strokeColor('#dddddd').stroke();
