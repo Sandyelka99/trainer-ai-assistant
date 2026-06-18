@@ -1330,7 +1330,7 @@ export default function SessionDetailView({
               <div className="bg-white/5 border border-white/5 p-4 rounded-2xl">
                 {/* EXACT REQUIRED TEXT */}
                 <p className="text-sm text-neutral-250 leading-relaxed font-semibold italic">
-                  &ldquo;AI Session Summary final tersedia melalui backend pada tab Sesi dan halaman Preview Laporan.&rdquo;
+                  &ldquo;Ringkasan AI sesi sudah tersedia pada tab Sesi dan halaman Preview Laporan.&rdquo;
                 </p>
               </div>
 

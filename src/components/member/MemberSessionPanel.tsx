@@ -91,7 +91,7 @@ export default function MemberSessionPanel({ memberId }: Props) {
         }));
       }
     } catch (error: any) {
-      setErrorMessage(error?.message || 'Gagal mengambil sesi dari backend.');
+      setErrorMessage(error?.message || 'Gagal memuat riwayat sesi latihan.');
       console.error('GET sessions failed:', error);
     } finally {
       setIsLoading(false);
@@ -514,7 +514,7 @@ export default function MemberSessionPanel({ memberId }: Props) {
 
         {sessions.length === 0 ? (
           <p className="mt-4 rounded-2xl bg-neutral-50 p-5 text-sm font-bold text-neutral-500">
-            Belum ada sesi tersimpan di backend.
+            Belum ada sesi latihan yang tersimpan.
           </p>
         ) : (
           <div className="mt-4 space-y-4">
