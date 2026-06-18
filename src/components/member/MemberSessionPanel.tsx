@@ -509,7 +509,7 @@ export default function MemberSessionPanel({ memberId }: Props) {
 
       <div className="rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm">
         <h4 className="text-base font-black text-neutral-950">
-          Riwayat Sesi dari Backend ({sessions.length})
+          Riwayat Sesi Latihan ({sessions.length})
         </h4>
 
         {sessions.length === 0 ? (

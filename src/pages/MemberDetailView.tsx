@@ -399,7 +399,7 @@ export default function MemberDetailView({
   };
 
   const handleResetAIProgressToSimulasi = () => {
-    if (confirm('Kembalikan analisis progres ke pengaturan bawaan AI (Simulasi)?')) {
+    if (confirm('Perbarui ringkasan progres ke rekomendasi awal AI?')) {
       if (onSaveAIProgress) {
         onSaveAIProgress(generated);
       }
@@ -1722,7 +1722,7 @@ export default function MemberDetailView({
                       ) : (
                         <>
                           <Sparkles className="w-3.5 h-3.5" />
-                          <span>Generate AI Progress Analysis — </span>
+                          <span>Buat Ringkasan Progres Analysis — </span>
                         </>
                       )}
                     </button>
@@ -1941,7 +1941,7 @@ export default function MemberDetailView({
 
                       {isLoadingAIProgress && (
               <div className="bg-white border border-neutral-200 rounded-2xl p-4 text-xs font-bold text-neutral-500">
-                Memuat AI Progress dari backend...
+                Memuat analisis latihan...
               </div>
             )}
 
@@ -1956,9 +1956,9 @@ export default function MemberDetailView({
                         <div className="bg-white border rounded-2xl p-6 text-center space-y-3">
                           <Activity className="w-8 h-8 text-emerald-600/30 mx-auto" />
                           <div>
-                            <h5 className="font-extrabold text-neutral-800 text-xs">AI Progress Belum Dibuat</h5>
+                            <h5 className="font-extrabold text-neutral-800 text-xs">Ringkasan Progres Belum Tersedia</h5>
                             <p className="text-[11px] text-neutral-450 max-w-sm mx-auto leading-relaxed mt-0.5">
-                              Belum ada AI Progress tersimpan untuk member ini. Klik Generate AI Progress untuk membuat analisa dari data backend.
+                              Belum ada ringkasan progres tersimpan untuk member ini. Klik Buat Ringkasan Progres untuk membuat analisis baru.
                             </p>
                           </div>
                           <button 
@@ -1966,7 +1966,7 @@ export default function MemberDetailView({
                             className="text-[11px] font-black bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl transition inline-flex items-center space-x-1 shadow-xs"
                           >
                             <Sparkles className="w-3.5 h-3.5" />
-                            <span>{currentAIProgressAnalysis ? 'Generate Ulang' : 'Generate AI Progress'}</span>
+                            <span>{currentAIProgressAnalysis ? 'Generate Ulang' : 'Buat Ringkasan Progres'}</span>
                           </button>
                         </div>
                       )}

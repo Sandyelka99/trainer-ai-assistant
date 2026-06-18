@@ -144,8 +144,8 @@ export default function LoginView({ onLogin }: LoginViewProps) {
         {/* Demo credentials tip */}
         {showDemoCredentials && (
         <div className="bg-neutral-950 p-3 rounded-xl border border-neutral-800 text-center text-[10px]">
-          <span className="text-neutral-500 font-mono">Demo Local:</span>
-          <span className="block text-emerald-400 font-bold font-mono mt-0.5">username: trainer • password: password123</span>
+          <span className="text-neutral-500 font-mono">Akses Demo Trainer:</span>
+          <span className="block text-emerald-400 font-bold font-mono mt-0.5">username: trainer | password: password123</span>
         </div>
         )}
 
