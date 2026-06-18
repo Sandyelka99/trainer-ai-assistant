@@ -907,7 +907,7 @@ export default function MemberDetailView({
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
                 <MemberAiProfilingPanel memberId={member.id} />
                 {/* Legacy AI profiling UI retained below for now. */}
-            {!member.assessment ? (
+            {!member.aiProfiling && !overviewAssessment ? (
               <div className="bg-white border border-neutral-200 p-8 rounded-3xl text-center shadow-xs flex flex-col items-center max-w-lg mx-auto">
                 <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center mb-4 border border-amber-100">
                   <ClipboardCheck className="w-5 h-5" />
@@ -2228,9 +2228,9 @@ export default function MemberDetailView({
               {memberSessions.length === 0 ? (
                 <div className="bg-white border border-dashed border-neutral-250 p-12 text-center rounded-3xl">
                   <Award className="w-10 h-10 text-neutral-300 mx-auto mb-3" />
-                  <h5 className="font-extrabold text-neutral-800 text-sm">Belum Ada Sesi Terdaftar</h5>
+                  <h5 className="font-extrabold text-neutral-800 text-sm">Belum Ada Laporan Sesi</h5>
                   <p className="text-neutral-450 text-xs mt-1 max-w-xs mx-auto leading-relaxed font-semibold">
-                    Mulai petualangan latihan member hibrida dengan memencet **Buat Sesi Baru** pada tab Overview atau Sesi.
+                    Sesi latihan belum memiliki laporan siap cetak. Buka tab Sesi Latihan, lengkapi workout log, lalu generate AI Session Summary.
                   </p>
                 </div>
               ) : (

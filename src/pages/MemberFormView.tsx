@@ -68,19 +68,21 @@ export default function MemberFormView({ memberToEdit, onSave, onBack }: MemberF
         setErrorMsg('Nomor WhatsApp wajib diisi');
         return false;
       }
-      if (!usia || Number(usia) <= 0) {
-        setErrorMsg('Masukkan usia yang valid');
-        return false;
-      }
     } else if (currentStep === 2) {
-      if (!tinggiBadan || Number(tinggiBadan) <= 50) {
-        setErrorMsg('Masukkan tinggi badan yang valid (> 50 cm)');
+      if (!usia || Number(usia) < 10 || Number(usia) > 90) {
+      setErrorMsg('Masukkan usia yang valid. Rentang aman: 10–90 tahun.');
+      return;
+    }
+
+    if (!tinggiBadan || Number(tinggiBadan) < 100 || Number(tinggiBadan) > 230) {
+        setErrorMsg('Masukkan tinggi badan yang valid dalam cm, contoh: 165. Rentang aman: 100–230 cm.');
         return false;
       }
-      if (!beratBadan || Number(beratBadan) <= 10) {
-        setErrorMsg('Masukkan berat badan yang valid (> 10 kg)');
-        return false;
-      }
+
+    if (!beratBadan || Number(beratBadan) < 25 || Number(beratBadan) > 250) {
+      setErrorMsg('Masukkan berat badan yang valid dalam kg. Rentang aman: 25–250 kg.');
+      return;
+    }
       if (!tanggalMulai) {
         setErrorMsg('Pilih tanggal mulai keanggotaan');
         return false;
