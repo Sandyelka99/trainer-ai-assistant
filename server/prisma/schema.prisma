@@ -8,70 +8,71 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  username     String    @unique
-  passwordHash String
-  displayName  String
-  role         String
-  status       String
-  members      Member[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  trainerProfile TrainerProfile?
+  id                 String               @id @default(cuid())
+  username           String               @unique
+  passwordHash       String
+  displayName        String
+  role               String
+  status             String
+  members            Member[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  trainerProfile     TrainerProfile?
+  aiProgressAnalyses AiProgressAnalysis[]
 }
 
 model Member {
-  id               String   @id @default(cuid())
-  trainerId        String
-  trainer          User     @relation(fields: [trainerId], references: [id])
-  name             String
-  phone            String?
-  age              Int?
-  gender           String?
-  heightCm         Int?
-  startingWeightKg Float?
-  mainGoal         String?
-  specificTarget   String?
-  trainingLevel    String?
-  status           String   @default("active")
-  startDate        DateTime?
-  notes            String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  assessment       MemberAssessment?
-  aiProfilings AiProfiling[]
-  sessions TrainingSession[]
-  sessionReports SessionReport[]
+  id                 String               @id @default(cuid())
+  trainerId          String
+  trainer            User                 @relation(fields: [trainerId], references: [id])
+  name               String
+  phone              String?
+  age                Int?
+  gender             String?
+  heightCm           Int?
+  startingWeightKg   Float?
+  mainGoal           String?
+  specificTarget     String?
+  trainingLevel      String?
+  status             String               @default("active")
+  startDate          DateTime?
+  notes              String?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  assessment         MemberAssessment?
+  aiProfilings       AiProfiling[]
+  sessions           TrainingSession[]
+  sessionReports     SessionReport[]
+  AiProgressAnalysis AiProgressAnalysis[]
 }
 
 model MemberAssessment {
-  id                     String   @id @default(cuid())
-  memberId               String   @unique
-  member                 Member   @relation(fields: [memberId], references: [id])
-  currentWeightKg        Float?
-  waistCm                Float?
-  hipCm                  Float?
-  armCm                  Float?
-  thighCm                Float?
-  chestCm                Float?
-  dailyActivity          String?
-  gymExperience          String?
-  previousPersonalTrainer String?
+  id                       String   @id @default(cuid())
+  memberId                 String   @unique
+  member                   Member   @relation(fields: [memberId], references: [id])
+  currentWeightKg          Float?
+  waistCm                  Float?
+  hipCm                    Float?
+  armCm                    Float?
+  thighCm                  Float?
+  chestCm                  Float?
+  dailyActivity            String?
+  gymExperience            String?
+  previousPersonalTrainer  String?
   trainingFrequencyPerWeek Int?
-  injuryHistory          String?
-  backPain               String?
-  kneePain               String?
-  jointPain              String?
-  medicalNotes           String?
-  movementLimitations    String?
-  likedExercises         String?
-  dislikedExercises      String?
-  availableEquipment     String?
-  trainerNotes           String?
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  injuryHistory            String?
+  backPain                 String?
+  kneePain                 String?
+  jointPain                String?
+  medicalNotes             String?
+  movementLimitations      String?
+  likedExercises           String?
+  dislikedExercises        String?
+  availableEquipment       String?
+  trainerNotes             String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
 }
-
 
 model AiProfiling {
   id            String   @id @default(cuid())
@@ -89,46 +90,45 @@ model AiProfiling {
   @@map("ai_profilings")
 }
 
-
 model TrainingSession {
-  id                String   @id @default(cuid())
-  memberId          String
-  date              DateTime
-  sessionNumber     Int?
-  durationMinutes   Int?
-  focus             String?
-  status            String   @default("planned")
-  energyLevel       Int?
-  performanceLevel  Int?
-  painLevel         String?
-  painArea          String?
-  trainerNotes      String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  id               String   @id @default(cuid())
+  memberId         String
+  date             DateTime
+  sessionNumber    Int?
+  durationMinutes  Int?
+  focus            String?
+  status           String   @default("planned")
+  energyLevel      Int?
+  performanceLevel Int?
+  painLevel        String?
+  painArea         String?
+  trainerNotes     String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  member      Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  member      Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
   workoutLogs WorkoutLog[]
+  report      SessionReport?
 
   @@index([memberId])
   @@map("sessions")
-  report SessionReport?
 }
 
 model WorkoutLog {
-  id              String   @id @default(cuid())
-  sessionId       String
-  exerciseName    String
-  category        String?
-  sets            Int?
-  reps            String?
-  load            String?
-  loadUnit        String?
-  duration        String?
-  rpe             Int?
-  techniqueNotes  String?
-  order           Int      @default(0)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id             String   @id @default(cuid())
+  sessionId      String
+  exerciseName   String
+  category       String?
+  sets           Int?
+  reps           String?
+  load           String?
+  loadUnit       String?
+  duration       String?
+  rpe            Int?
+  techniqueNotes String?
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   session TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
@@ -136,23 +136,22 @@ model WorkoutLog {
   @@map("workout_logs")
 }
 
-
 model SessionReport {
-  id                         String   @id @default(cuid())
-  sessionId                  String   @unique
-  memberId                   String
-  result                     Json
-  aiSummary                  String?
-  performanceNotes           String?
-  techniqueNotes             String?
-  riskNotes                  String?
-  nextSessionRecommendation  String?
-  homework                   String?
-  trainerNotes               String?
-  memberFriendlyMessage      String?
-  status                     String   @default("draft")
-  createdAt                  DateTime @default(now())
-  updatedAt                  DateTime @updatedAt
+  id                        String   @id @default(cuid())
+  sessionId                 String   @unique
+  memberId                  String
+  result                    Json
+  aiSummary                 String?
+  performanceNotes          String?
+  techniqueNotes            String?
+  riskNotes                 String?
+  nextSessionRecommendation String?
+  homework                  String?
+  trainerNotes              String?
+  memberFriendlyMessage     String?
+  status                    String   @default("draft")
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
 
   session TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   member  Member          @relation(fields: [memberId], references: [id], onDelete: Cascade)
@@ -160,7 +159,6 @@ model SessionReport {
   @@index([memberId])
   @@map("session_reports")
 }
-
 
 model TrainerProfile {
   id          String   @id @default(cuid())
@@ -174,4 +172,32 @@ model TrainerProfile {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("trainer_profiles")
+}
+
+model AiProgressAnalysis {
+  id        String @id @default(cuid())
+  memberId  String
+  trainerId String
+
+  result                   Json
+  summary                  String  @default("")
+  trendAnalysis            String  @default("")
+  bodyMetricNotes          String  @default("")
+  trainingConsistency      String  @default("")
+  riskNotes                String  @default("")
+  recommendationFocus      String  @default("")
+  recommendationMonitoring String  @default("")
+  trainerNotes             String?
+  status                   String  @default("GENERATED")
+
+  generatedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  member  Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  trainer User   @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, generatedAt])
+  @@index([trainerId])
+  @@index([status])
 }
