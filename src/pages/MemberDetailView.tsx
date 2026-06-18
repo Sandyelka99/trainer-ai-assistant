@@ -42,7 +42,13 @@ import MemberSessionPanel from '../components/member/MemberSessionPanel';
 import { getAssessment } from '../services/assessmentService';
 import { LineChart as ReLineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Member, Session, AIProfilingResult, AssessmentAwal, ProgressRecord, AIProgressAnalysis } from '../types';
-import { calculateBMI, generateMockAIProgressAnalysis } from '../utils/aiGenerator';
+import { calculateBMI } from '../utils/aiGenerator';
+import {
+  getLatestAIProgressAnalysis,
+  generateAIProgressAnalysis,
+  updateAIProgressAnalysis,
+  type BackendAIProgressAnalysis,
+} from '../services/aiProgressService';
 
 interface MemberDetailViewProps {
   member: Member;
@@ -74,6 +80,11 @@ export default function MemberDetailView({
   const [isSimulatingAI, setIsSimulatingAI] = useState(false);
   const [isEditingAI, setIsEditingAI] = useState(false);
   const [backendAssessment, setBackendAssessment] = useState<Record<string, any> | null>(null);
+  const [backendAIProgressAnalysis, setBackendAIProgressAnalysis] = useState<BackendAIProgressAnalysis | null>(null);
+  const [isLoadingAIProgress, setIsLoadingAIProgress] = useState(false);
+  const [isSavingAIProgressNotes, setIsSavingAIProgressNotes] = useState(false);
+  const [aiProgressError, setAIProgressError] = useState('');
+  const [trainerNotesDraft, setTrainerNotesDraft] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -145,7 +156,7 @@ export default function MemberDetailView({
   const [inputFotoSamping, setInputFotoSamping] = useState('');
   const [inputFotoBelakang, setInputFotoBelakang] = useState('');
 
-  // AI Progress Simulasi Analysis — Simulasi Lokal generation states
+  // AI Progress Analysis —  generation states
   const [isGeneratingAIProgress, setIsGeneratingAIProgress] = useState(false);
   const [isEditingAIProgress, setIsEditingAIProgress] = useState(false);
   const [editedAIProgress, setEditedAIProgress] = useState<AIProgressAnalysis | null>(null);
@@ -284,20 +295,95 @@ export default function MemberDetailView({
     }
   };
 
-  const handleGenerateAIProgress = () => {
-    setIsGeneratingAIProgress(true);
-    setTimeout(() => {
-      const generated = generateMockAIProgressAnalysis(member, memberSessions);
-      if (onSaveAIProgress) {
-        onSaveAIProgress(generated);
+  const currentAIProgressAnalysis = backendAIProgressAnalysis
+    ? ({
+        ...(member.aiProgressAnalysis || {}),
+        ringkasan: backendAIProgressAnalysis.summary,
+        analisaTrend: backendAIProgressAnalysis.trendAnalysis,
+        catatanMetrikTubuh: backendAIProgressAnalysis.bodyMetricNotes,
+        konsistensiLatihan: backendAIProgressAnalysis.trainingConsistency,
+        catatanRisiko: backendAIProgressAnalysis.riskNotes,
+        rekomendasiFokus: backendAIProgressAnalysis.recommendationFocus,
+        rekomendasiMonitoring: backendAIProgressAnalysis.recommendationMonitoring,
+        catatanTrainer: backendAIProgressAnalysis.trainerNotes || '',
+        lastUpdated: backendAIProgressAnalysis.updatedAt || backendAIProgressAnalysis.generatedAt,
+      } as any)
+    : member.aiProgressAnalysis;
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadLatestAIProgress() {
+      if (activeTab !== 'progress' || !member?.id) return;
+
+      setIsLoadingAIProgress(true);
+      setAIProgressError('');
+
+      try {
+        const latest = await getLatestAIProgressAnalysis(member.id);
+
+        if (isMounted) {
+          setBackendAIProgressAnalysis(latest);
+          setTrainerNotesDraft(latest?.trainerNotes || '');
+        }
+      } catch (error) {
+        if (isMounted) {
+          setAIProgressError(error instanceof Error ? error.message : 'Gagal memuat AI Progress.');
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingAIProgress(false);
+        }
       }
-      setEditedAIProgress(generated);
-      setIsGeneratingAIProgress(false);
-    }, 1500); // 1.5s visual premium AI synthesis feeling
+    }
+
+    loadLatestAIProgress();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [activeTab, member?.id]);
+
+  const handleGenerateAIProgress = async () => {
+    if (!member?.id) return;
+
+    setIsSimulatingAI(true);
+    setAIProgressError('');
+
+    try {
+      const analysis = await generateAIProgressAnalysis(member.id);
+      setBackendAIProgressAnalysis(analysis);
+      setTrainerNotesDraft(analysis.trainerNotes || '');
+    } catch (error) {
+      setAIProgressError(error instanceof Error ? error.message : 'Gagal generate AI Progress.');
+    } finally {
+      setIsSimulatingAI(false);
+    }
+  };
+
+  const handleSaveAIProgressNotes = async () => {
+    if (!member?.id || !backendAIProgressAnalysis?.id) return;
+
+    setIsSavingAIProgressNotes(true);
+    setAIProgressError('');
+
+    try {
+      const updated = await updateAIProgressAnalysis(member.id, backendAIProgressAnalysis.id, {
+        trainerNotes: trainerNotesDraft,
+        status: 'REVIEWED',
+      });
+
+      setBackendAIProgressAnalysis(updated);
+      setTrainerNotesDraft(updated.trainerNotes || '');
+    } catch (error) {
+      setAIProgressError(error instanceof Error ? error.message : 'Gagal menyimpan catatan trainer.');
+    } finally {
+      setIsSavingAIProgressNotes(false);
+    }
   };
 
   const handleStartEditAIProgress = () => {
-    const analysis = member.aiProgressAnalysis || editedAIProgress;
+    const analysis = currentAIProgressAnalysis || editedAIProgress;
     if (analysis) {
       setEditedAIProgress({ ...analysis });
       setIsEditingAIProgress(true);
@@ -314,7 +400,6 @@ export default function MemberDetailView({
 
   const handleResetAIProgressToSimulasi = () => {
     if (confirm('Kembalikan analisis progres ke pengaturan bawaan AI (Simulasi)?')) {
-      const generated = generateMockAIProgressAnalysis(member, memberSessions);
       if (onSaveAIProgress) {
         onSaveAIProgress(generated);
       }
@@ -1529,7 +1614,7 @@ export default function MemberDetailView({
                     {/* Progress Status Badge */}
                     <div className="mt-2 sm:mt-0">
                       {(() => {
-                        const status = member.aiProgressAnalysis?.status || 'Stable';
+                        const status = currentAIProgressAnalysis?.status || 'Stable';
                         let colorClass = 'bg-neutral-50 text-neutral-600 border-neutral-200';
                         if (status === 'Improving') colorClass = 'bg-emerald-50 text-emerald-700 border-emerald-100';
                         if (status === 'Needs Attention') colorClass = 'bg-amber-50 text-amber-700 border-amber-100';
@@ -1637,7 +1722,7 @@ export default function MemberDetailView({
                       ) : (
                         <>
                           <Sparkles className="w-3.5 h-3.5" />
-                          <span>Generate Simulasi Progress Analysis — Simulasi Lokal</span>
+                          <span>Generate AI Progress Analysis — </span>
                         </>
                       )}
                     </button>
@@ -1670,13 +1755,13 @@ export default function MemberDetailView({
                         <div className="flex items-center space-x-2">
                           <Sparkles className="w-5 h-5 text-emerald-700 animate-pulse" />
                           <div>
-                            <h4 className="font-black text-neutral-900 text-sm md:text-base">AI Progress Simulasi Analysis — Simulasi Lokal — Simulasi Lokal</h4>
+                            <h4 className="font-black text-neutral-900 text-sm md:text-base">AI Progress Analysis —  — </h4>
                             <p className="text-[10px] text-neutral-500">Menganalisis status kebugaran harian, rasio kencang metrik tubuh, dan evaluasi performance latihan meluncur.</p>
                           </div>
                         </div>
 
                         {/* Top action block */}
-                        {member.aiProgressAnalysis && (
+                        {currentAIProgressAnalysis && (
                           <div className="flex items-center space-x-1">
                             {!isEditingAIProgress ? (
                               <>
@@ -1690,7 +1775,7 @@ export default function MemberDetailView({
                                   onClick={handleResetAIProgressToSimulasi}
                                   className="text-[10px] font-bold bg-white text-rose-700 border border-rose-100 hover:bg-rose-50 px-2 py-1 rounded-lg transition"
                                 >
-                                  Reset Simulasi Progress
+                                  Reset Progress
                                 </button>
                               </>
                             ) : null}
@@ -1709,7 +1794,7 @@ export default function MemberDetailView({
                       )}
 
                       {/* IF EXISTS AND NOT LOADING */}
-                      {!isGeneratingAIProgress && member.aiProgressAnalysis && (
+                      {!isGeneratingAIProgress && currentAIProgressAnalysis && (
                         <>
                           {isEditingAIProgress && editedAIProgress ? (
                             /* EDIT MODE FOR AI REPORT */
@@ -1764,20 +1849,19 @@ export default function MemberDetailView({
                                 <textarea
                                   required
                                   rows={2}
-                                  value={editedAIProgress.catatanTrainer}
-                                  onChange={(e) => setEditedAIProgress({ ...editedAIProgress, catatanTrainer: e.target.value })}
+                                  value={trainerNotesDraft}
+                                  onChange={(e) => setTrainerNotesDraft(e.target.value)}
                                   className="w-full text-xs border rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                                 />
                               </div>
 
                               <div className="flex justify-end space-x-2 pt-2 border-t text-xs">
-                                <button 
+                                <button
+                        disabled={!backendAIProgressAnalysis || isSavingAIProgressNotes} 
                                   type="button" 
-                                  onClick={() => setIsEditingAIProgress(false)}
+                                  onClick={handleSaveAIProgressNotes}
                                   className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 rounded-lg transition font-bold"
-                                >
-                                  Batal
-                                </button>
+                                >{isSavingAIProgressNotes ? 'Menyimpan...' : 'Simpan Catatan Trainer'}</button>
                                 <button 
                                   type="submit" 
                                   className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition font-bold flex items-center space-x-1"
@@ -1794,7 +1878,7 @@ export default function MemberDetailView({
                               <div className="bg-white/80 p-4 rounded-2xl border border-emerald-900/5">
                                 <span className="text-[10px] font-extrabold text-emerald-850 uppercase block">Ringkasan Perkembangan</span>
                                 <p className="text-xs text-neutral-700 font-medium leading-relaxed mt-1">
-                                  {member.aiProgressAnalysis.ringkasanPerkembangan}
+                                  {currentAIProgressAnalysis.ringkasanPerkembangan}
                                 </p>
                               </div>
 
@@ -1802,27 +1886,27 @@ export default function MemberDetailView({
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="bg-white/60 p-4 rounded-2xl border">
                                   <span className="text-[10px] font-extrabold text-emerald-850 uppercase block">Perubahan Metrik Tubuh</span>
-                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{member.aiProgressAnalysis.perubahanMetrik}</p>
+                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{currentAIProgressAnalysis.perubahanMetrik}</p>
                                 </div>
                                 <div className="bg-white/60 p-4 rounded-2xl border">
                                   <span className="text-[10px] font-extrabold text-emerald-850 uppercase block">Perubahan Performa Latihan</span>
-                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{member.aiProgressAnalysis.perubahanPerforma}</p>
+                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{currentAIProgressAnalysis.perubahanPerforma}</p>
                                 </div>
                                 <div className="bg-white/60 p-4 rounded-2xl border">
                                   <span className="text-[10px] font-extrabold text-emerald-850 uppercase block">Konsistensi Sesi Latihan</span>
-                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{member.aiProgressAnalysis.konsistensiSesi}</p>
+                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{currentAIProgressAnalysis.konsistensiSesi}</p>
                                 </div>
                                 <div className="bg-white/60 p-4 rounded-2xl border">
                                   <span className="text-[10px] font-bold text-emerald-800 uppercase block">Hal Yang Membaik (Success Points)</span>
-                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{member.aiProgressAnalysis.halMembaik}</p>
+                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{currentAIProgressAnalysis.halMembaik}</p>
                                 </div>
                                 <div className="bg-white/60 p-4 rounded-2xl border">
                                   <span className="text-[10px] font-extrabold text-amber-850 uppercase block">Hal Yang Stagnan</span>
-                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{member.aiProgressAnalysis.halStagnan || '-'}</p>
+                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{currentAIProgressAnalysis.halStagnan || '-'}</p>
                                 </div>
                                 <div className="bg-white/60 p-4 rounded-2xl border">
                                   <span className="text-[10px] font-extrabold text-neutral-500 uppercase block">Kemungkinan Penyebab Stagnasi</span>
-                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{member.aiProgressAnalysis.kemungkinanStagnasi || '-'}</p>
+                                  <p className="text-xs text-neutral-700 leading-relaxed mt-1">{currentAIProgressAnalysis.kemungkinanStagnasi || '-'}</p>
                                 </div>
                               </div>
 
@@ -1832,37 +1916,49 @@ export default function MemberDetailView({
                                   <Goal className="w-3.5 h-3.5 animate-pulse" />
                                   <span>Rekomendasi Fokus Fase & Latihan Berikutnya</span>
                                 </span>
-                                <p className="text-xs font-semibold leading-relaxed mt-1">{member.aiProgressAnalysis.rekomendasiFokus}</p>
+                                <p className="text-xs font-semibold leading-relaxed mt-1">{currentAIProgressAnalysis.rekomendasiFokus}</p>
                               </div>
 
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="bg-white/40 p-4 rounded-2xl">
                                   <span className="text-[10px] font-extrabold text-neutral-450 uppercase block">Rekomendasi Monitoring Progress</span>
-                                  <p className="text-xs text-neutral-700 mt-1">{member.aiProgressAnalysis.rekomendasiMonitoring}</p>
+                                  <p className="text-xs text-neutral-700 mt-1">{currentAIProgressAnalysis.rekomendasiMonitoring}</p>
                                 </div>
                                 <div className="bg-white/40 p-4 rounded-2xl">
                                   <span className="text-[10px] font-extrabold text-neutral-450 uppercase block">Catatan Tambahan Trainer</span>
-                                  <p className="text-xs text-neutral-750 mt-1 italic">"{member.aiProgressAnalysis.catatanTrainer}"</p>
+                                  <p className="text-xs text-neutral-750 mt-1 italic">"{currentAIProgressAnalysis.catatanTrainer}"</p>
                                 </div>
                               </div>
 
                               <div className="pt-2 text-[10px] text-neutral-400 font-bold border-t flex justify-between items-center">
                                 <span>Status Teranalisis: OK ✓</span>
-                                <span>Terakhir diperbarui: {member.aiProgressAnalysis.lastUpdated || 'Baru Saja'}</span>
+                                <span>Terakhir diperbarui: {currentAIProgressAnalysis.lastUpdated || 'Baru Saja'}</span>
                               </div>
                             </div>
                           )}
                         </>
                       )}
 
-                      {/* AI EMPTY STATE SUMMARY BUTTON */}
-                      {!isGeneratingAIProgress && !member.aiProgressAnalysis && (
+                      {isLoadingAIProgress && (
+              <div className="bg-white border border-neutral-200 rounded-2xl p-4 text-xs font-bold text-neutral-500">
+                Memuat AI Progress dari backend...
+              </div>
+            )}
+
+            {aiProgressError && (
+              <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-xs font-bold">
+                {aiProgressError}
+              </div>
+            )}
+
+            {/* AI EMPTY STATE SUMMARY BUTTON */}
+                      {!isGeneratingAIProgress && !currentAIProgressAnalysis && (
                         <div className="bg-white border rounded-2xl p-6 text-center space-y-3">
                           <Activity className="w-8 h-8 text-emerald-600/30 mx-auto" />
                           <div>
-                            <h5 className="font-extrabold text-neutral-800 text-xs">Simulasi Progress Belum Dibuat</h5>
+                            <h5 className="font-extrabold text-neutral-800 text-xs">AI Progress Belum Dibuat</h5>
                             <p className="text-[11px] text-neutral-450 max-w-sm mx-auto leading-relaxed mt-0.5">
-                              Modul ini masih simulasi lokal. Belum terhubung backend dan belum dipakai sebagai laporan final. Data ini tidak disimpan ke backend.
+                              Belum ada AI Progress tersimpan untuk member ini. Klik Generate AI Progress untuk membuat analisa dari data backend.
                             </p>
                           </div>
                           <button 
@@ -1870,7 +1966,7 @@ export default function MemberDetailView({
                             className="text-[11px] font-black bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl transition inline-flex items-center space-x-1 shadow-xs"
                           >
                             <Sparkles className="w-3.5 h-3.5" />
-                            <span>Generate Simulasi Progress</span>
+                            <span>{currentAIProgressAnalysis ? 'Generate Ulang' : 'Generate AI Progress'}</span>
                           </button>
                         </div>
                       )}
