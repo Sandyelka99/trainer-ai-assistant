@@ -353,7 +353,7 @@ export default function SessionDetailView({
           className="flex items-center space-x-1 px-3 py-2 border border-neutral-200 bg-white hover:bg-neutral-50 rounded-xl transition-all cursor-pointer text-xs font-bold text-neutral-600 self-start"
         >
           <ArrowLeft className="w-4 h-4 text-neutral-400" />
-          <span>Kembali ke Detail Klien</span>
+          <span>Kembali ke Profil Member</span>
         </button>
 
         <div className="flex flex-wrap gap-2">
@@ -872,7 +872,7 @@ export default function SessionDetailView({
                   </button>
                   <button
                     onClick={() => {
-                      if (confirm('Reset ulang data ulasan summary kembali ke draf AI bawaan?')) {
+                      if (confirm('Buat ulang ringkasan AI dari awal kembali ke draf AI bawaan?')) {
                         const backup = {
       ringkasanSesi: 'AI Session Summary final dibuat dan disimpan di sistem. Gunakan panel AI Session Summary pada tab Sesi atau tombol Preview PDF Sesi.',
       evaluasiPerforma: '',
@@ -950,7 +950,7 @@ export default function SessionDetailView({
                   className="bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-black text-xs px-5 py-3 rounded-xl transition-all inline-flex items-center space-x-1.5 shadow-md active:scale-98 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>Generate AI Summary</span>
+                  <span>Buat Ringkasan AI</span>
                 </button>
               </div>
             ) : isEditingSummary && summaryEditForm ? (

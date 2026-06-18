@@ -195,7 +195,7 @@ export default function SessionAiSummaryPanel({ memberId, sessionId, dataVersion
             disabled={isGenerating}
             className="rounded-2xl bg-neutral-950 px-4 py-3 text-sm font-black text-white hover:bg-neutral-800 disabled:cursor-wait disabled:opacity-60"
           >
-            {isGenerating ? 'Generate AI...' : report ? 'Generate Ulang' : 'Generate AI Summary'}
+            {isGenerating ? 'Generate AI...' : report ? 'Buat Ulang' : 'Buat Ringkasan AI'}
           </button>
 
           <button
@@ -220,7 +220,7 @@ export default function SessionAiSummaryPanel({ memberId, sessionId, dataVersion
             Belum ada AI Session Summary
           </h5>
           <p className="mx-auto mt-2 max-w-xl text-sm font-semibold leading-relaxed text-neutral-500">
-            Pastikan session sudah punya workout log, lalu klik Generate AI Summary.
+            Pastikan sesi sudah memiliki log latihan, lalu klik Buat Ringkasan AI.
           </p>
         </div>
       )}

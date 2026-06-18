@@ -91,7 +91,7 @@ export default function MemberSessionPanel({ memberId }: Props) {
         }));
       }
     } catch (error: any) {
-      setErrorMessage(error?.message || 'Gagal memuat riwayat sesi latihan.');
+      setErrorMessage(error?.message || 'Gagal memuat riwayat sesi.');
       console.error('GET sessions failed:', error);
     } finally {
       setIsLoading(false);
@@ -237,7 +237,7 @@ export default function MemberSessionPanel({ memberId }: Props) {
               Sesi Latihan & Workout Log
             </h3>
             <p className="mt-1 max-w-2xl text-sm font-semibold leading-relaxed text-neutral-500">
-              Data sesi dan workout log diambil dari backend. Data akan tetap ada setelah refresh
+              Data sesi dan log latihan tersimpan otomatis di sistem. Data akan tetap ada setelah refresh
               dan logout-login.
             </p>
           </div>

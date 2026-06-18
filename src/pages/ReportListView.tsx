@@ -229,7 +229,7 @@ export default function ReportListView({ sessions, members, onNavigate }: Report
                         {hasAI ? (
                           <span className="text-xs text-emerald-650 font-bold flex items-center">
                             <Sparkles className="w-3.5 h-3.5 mr-1" />
-                            Generated
+                            Sudah Dibuat
                           </span>
                         ) : (
                           <span className="text-xs text-neutral-400">Belum ada AI Summary</span>

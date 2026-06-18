@@ -399,7 +399,7 @@ export default function MemberDetailView({
   };
 
   const handleResetAIProgressToSimulasi = () => {
-    if (confirm('Perbarui ringkasan progres ke rekomendasi awal AI?')) {
+    if (confirm('Buat ulang analisis progres ke rekomendasi awal AI?')) {
       if (onSaveAIProgress) {
         onSaveAIProgress(generated);
       }
@@ -1254,7 +1254,7 @@ export default function MemberDetailView({
                       ) : (
                         <>
                           <Sparkles className="w-4 h-4 text-emerald-500 animate-pulse" />
-                          <span>Mulai Ulang (Reset & Regenerate)</span>
+                          <span>Buat Ulang Analisis</span>
                         </>
                       )}
                     </button>
