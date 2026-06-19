@@ -158,29 +158,44 @@ function generatePdfBuffer({ member, session, report, trainerProfile }) {
     const gymName = trainerProfile?.gymName || '-';
     const trainerBio = trainerProfile?.bio || '';
 
+  const reportPageWidth = doc.page.width;
+  const reportLeftMargin = 48;
+  const reportRightMargin = 48;
+  const reportContentWidth = reportPageWidth - reportLeftMargin - reportRightMargin;
+
   const logoPath = path.resolve(__dirname, '../../public/branding/UkhtiFitReport.png');
+  const logoWidth = 105;
+  const logoX = (reportPageWidth - logoWidth) / 2;
+  const logoY = 24;
 
   if (fs.existsSync(logoPath)) {
     try {
-      doc.image(logoPath, 48, 42, { width: 130 });
-      doc.moveDown(3.4);
+      doc.image(logoPath, logoX, logoY, { width: logoWidth });
     } catch (error) {
-      doc.font('Helvetica-Bold').fontSize(18).fillColor('#111111').text('UkhtiFit');
-      doc.moveDown(0.4);
+      doc.font('Helvetica-Bold').fontSize(16).fillColor('#111111').text('UkhtiFit', reportLeftMargin, 52, {
+        width: reportContentWidth,
+        align: 'center',
+      });
     }
-  } else {
-    doc.font('Helvetica-Bold').fontSize(18).fillColor('#111111').text('UkhtiFit');
-    doc.moveDown(0.4);
   }
 
-  doc.font('Helvetica-Bold').fontSize(18).fillColor('#111111').text('Laporan Sesi Latihan');
-  doc.font('Helvetica').fontSize(10).fillColor('#666666').text('UkhtiFit • Personal Trainer Muslimah');
-    doc.moveDown(0.8);
+  doc.font('Helvetica-Bold').fontSize(26).fillColor('#111111').text('Laporan Sesi Latihan', reportLeftMargin, 122, {
+    width: reportContentWidth,
+    align: 'center',
+  });
 
-    doc.roundedRect(48, doc.y, 500, 72, 10).strokeColor('#dddddd').stroke();
-    doc.moveDown(0.6);
+  doc.font('Helvetica').fontSize(10).fillColor('#666666').text('UkhtiFit | Personal Trainer Muslimah', reportLeftMargin, 156, {
+    width: reportContentWidth,
+    align: 'center',
+  });
 
-    keyValue(doc, 'Member', member.name || member.nama || member.id);
+  const infoBoxY = 205;
+  const infoBoxHeight = 112;
+
+  doc.roundedRect(reportLeftMargin, infoBoxY, reportContentWidth, infoBoxHeight, 10).strokeColor('#d9d9d9').stroke();
+  doc.y = infoBoxY + 14;
+
+  keyValue(doc, 'Member', member.name || member.nama || member.id);
     keyValue(doc, 'Trainer', trainerName);
     keyValue(doc, 'Gym / Studio', gymName);
     keyValue(doc, 'Tanggal Sesi', formatDate(session.date));
@@ -188,6 +203,8 @@ function generatePdfBuffer({ member, session, report, trainerProfile }) {
     keyValue(doc, 'Fokus', session.focus || '-');
     keyValue(doc, 'Status', session.status || '-');
     keyValue(doc, 'Durasi', session.durationMinutes ? `${session.durationMinutes} menit` : '-');
+
+  doc.y = Math.max(doc.y, infoBoxY + infoBoxHeight + 22);
 
     sectionTitle(doc, 'Ringkasan AI Sesi');
     paragraph(doc, report.aiSummary || result.sessionSummary || '-');
