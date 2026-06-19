@@ -73,7 +73,7 @@ export default function LayoutShell({
             <img
               src="/branding/UkhtiFitDashboardTransparent.png"
               alt="UkhtiFit"
-              className="h-14 w-auto max-w-[190px] object-contain"
+              className="h-20 w-auto max-w-[220px] object-contain"
             />
           </div>
 
