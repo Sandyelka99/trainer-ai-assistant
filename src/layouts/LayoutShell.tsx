@@ -69,9 +69,9 @@ export default function LayoutShell({
       {/* Side Navigation - DESKTOP ONLY */}
       <aside className="hidden md:flex md:w-64 bg-neutral-900 text-white flex-col shrink-0 border-r border-neutral-800 shadow-xl">
         {/* Brand Header */}
-          <div className="pb-6 border-b border-neutral-800 flex items-center justify-center">
+          <div className="pt-4 pb-6 border-b border-neutral-800 flex items-center justify-center">
             <img
-              src="/branding/UkhtiFitDashboard.png"
+              src="/branding/UkhtiFitDashboardTransparent.png"
               alt="UkhtiFit"
               className="h-14 w-auto max-w-[190px] object-contain"
             />
