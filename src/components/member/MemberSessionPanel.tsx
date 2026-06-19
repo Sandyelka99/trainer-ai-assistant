@@ -21,6 +21,82 @@ function numberOrUndefined(value: string): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
+const EXERCISE_NAME_OPTIONS = [
+  'Goblet Squat',
+  'Bodyweight Squat',
+  'Back Squat',
+  'Front Squat',
+  'Leg Press',
+  'Romanian Deadlift',
+  'Deadlift',
+  'Hip Thrust',
+  'Glute Bridge',
+  'Lunges',
+  'Step Up',
+  'Leg Extension',
+  'Leg Curl',
+  'Calf Raise',
+
+  'Push Up',
+  'Bench Press',
+  'Dumbbell Press',
+  'Shoulder Press',
+  'Incline Dumbbell Press',
+  'Chest Press Machine',
+  'Lateral Raise',
+  'Triceps Pushdown',
+  'Overhead Triceps Extension',
+
+  'Lat Pulldown',
+  'Seated Row',
+  'Bent Over Row',
+  'Dumbbell Row',
+  'Face Pull',
+  'Assisted Pull Up',
+  'Biceps Curl',
+  'Hammer Curl',
+  'Rear Delt Fly',
+
+  'Plank',
+  'Side Plank',
+  'Dead Bug',
+  'Bird Dog',
+  'Crunch',
+  'Leg Raise',
+  'Russian Twist',
+  'Pallof Press',
+  'Mountain Climber',
+
+  'Treadmill Walk',
+  'Treadmill Run',
+  'Incline Walk',
+  'Static Bike',
+  'Elliptical',
+  'Rowing Machine',
+  'Jump Rope',
+  'HIIT Circuit',
+
+  'Cat Cow',
+  'Hip Flexor Stretch',
+  'Hamstring Stretch',
+  'Thoracic Rotation',
+  'Shoulder Mobility',
+  'Ankle Mobility',
+  'Glute Activation',
+  'Band Pull Apart',
+
+  'Kettlebell Swing',
+  'Farmer Carry',
+  'Battle Rope',
+  'Medicine Ball Slam',
+  'Sled Push',
+  'Box Step Up',
+  'TRX Row',
+  'Wall Ball',
+];
+
+const CUSTOM_EXERCISE_VALUE = '__CUSTOM_EXERCISE__';
+
 export default function MemberSessionPanel({ memberId }: Props) {
   const [sessions, setSessions] = useState<any[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState('');
@@ -402,11 +478,31 @@ export default function MemberSessionPanel({ memberId }: Props) {
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <label className="md:col-span-2">
               <span className={labelClass}>Nama Latihan</span>
-              <input
-                className={inputClass}
-                value={workoutForm.exerciseName}
-                onChange={(event) => updateWorkoutForm('exerciseName', event.target.value)}
-              />
+              <select
+                value={EXERCISE_NAME_OPTIONS.includes(workoutForm.exerciseName) ? workoutForm.exerciseName : workoutForm.exerciseName ? CUSTOM_EXERCISE_VALUE : ''}
+                onChange={(event) => {
+                  const selectedExercise = event.target.value;
+                  updateWorkoutForm('exerciseName', selectedExercise === CUSTOM_EXERCISE_VALUE ? '' : selectedExercise);
+                }}
+                className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-semibold text-neutral-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+              >
+                <option value="" disabled>Pilih nama latihan</option>
+                {EXERCISE_NAME_OPTIONS.map((exerciseOption) => (
+                  <option key={exerciseOption} value={exerciseOption}>
+                    {exerciseOption}
+                  </option>
+                ))}
+                <option value={CUSTOM_EXERCISE_VALUE}>Lainnya / Custom</option>
+              </select>
+              {(!EXERCISE_NAME_OPTIONS.includes(workoutForm.exerciseName) && workoutForm.exerciseName !== '') || workoutForm.exerciseName === '' ? (
+                <input
+                  type="text"
+                  value={workoutForm.exerciseName}
+                  onChange={(event) => updateWorkoutForm('exerciseName', event.target.value)}
+                  placeholder="Tulis nama latihan custom"
+                  className="mt-2 w-full rounded-xl border border-dashed border-neutral-300 bg-white px-4 py-3 text-sm font-semibold text-neutral-900 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                />
+              ) : null}
             </label>
 
             <label>
